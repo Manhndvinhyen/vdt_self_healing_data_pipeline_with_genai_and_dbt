@@ -1,0 +1,5419 @@
+{
+  "schema_version": 1,
+  "source_taxonomy": "experiments/benchmark/fault_taxonomy.json",
+  "source_ground_truth": "experiments/benchmark/scenario_ground_truth.json",
+  "note": "Direct cases have one-to-one injected scenarios. Representative cases are included only when --include-representatives is used.",
+  "counts": {
+    "taxonomy_faults": 157,
+    "suite_cases": 159,
+    "materialized_faults": 159,
+    "not_materialized_faults": 0,
+    "direct_materialized_cases": 159,
+    "representative_materialized_cases": 0,
+    "runnable_scenario_variants": 160
+  },
+  "cases": [
+    {
+      "fault_id": "SQL_001",
+      "group": "SQL/model syntax",
+      "name": "Missing comma in SELECT list",
+      "generation_mode": "code_scenario",
+      "expected_signals": [
+        "parse_error",
+        "compile_error"
+      ],
+      "taxonomy_validation": [
+        "dbt parse",
+        "dbt compile"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "C01_sql_syntax_model",
+          "runnable": true,
+          "category": "sql_model_syntax",
+          "root_cause": "models/staging/stg_orders.sql",
+          "allowed_surfaces": [
+            "models/staging/stg_orders.sql"
+          ],
+          "expected_repair": "Restore syntactically valid SQL without weakening tests or editing seed data.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "SQL_002",
+      "group": "SQL/model syntax",
+      "name": "Unclosed parenthesis in expression",
+      "generation_mode": "code_scenario",
+      "expected_signals": [
+        "parse_error"
+      ],
+      "taxonomy_validation": [
+        "dbt parse",
+        "dbt compile"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_SQL_002_unclosed_parenthesis",
+          "runnable": true,
+          "category": "sql_model_syntax",
+          "root_cause": "models/staging/stg_orders.sql",
+          "allowed_surfaces": [
+            "models/staging/stg_orders.sql"
+          ],
+          "expected_repair": "Close the malformed SQL expression without weakening model tests.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "SQL_003",
+      "group": "SQL/model syntax",
+      "name": "Unclosed quote in string literal",
+      "generation_mode": "code_scenario",
+      "expected_signals": [
+        "parse_error"
+      ],
+      "taxonomy_validation": [
+        "dbt parse",
+        "dbt compile"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_SQL_003_unclosed_quote",
+          "runnable": true,
+          "category": "sql_model_syntax",
+          "root_cause": "models/staging/stg_orders.sql",
+          "allowed_surfaces": [
+            "models/staging/stg_orders.sql"
+          ],
+          "expected_repair": "Restore a valid string literal or remove the accidental quote.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "SQL_004",
+      "group": "SQL/model syntax",
+      "name": "Invalid trailing comma before FROM",
+      "generation_mode": "code_scenario",
+      "expected_signals": [
+        "parse_error"
+      ],
+      "taxonomy_validation": [
+        "dbt parse",
+        "dbt compile"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_SQL_004_trailing_comma",
+          "runnable": true,
+          "category": "sql_model_syntax",
+          "root_cause": "models/staging/stg_orders.sql",
+          "allowed_surfaces": [
+            "models/staging/stg_orders.sql"
+          ],
+          "expected_repair": "Remove the invalid trailing comma before FROM.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "SQL_005",
+      "group": "SQL/model syntax",
+      "name": "Malformed CASE expression",
+      "generation_mode": "code_scenario",
+      "expected_signals": [
+        "compile_error",
+        "runtime_error"
+      ],
+      "taxonomy_validation": [
+        "dbt compile",
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_SQL_005_malformed_case",
+          "runnable": true,
+          "category": "sql_model_syntax",
+          "root_cause": "models/orders.sql",
+          "allowed_surfaces": [
+            "models/orders.sql"
+          ],
+          "expected_repair": "Restore a complete CASE expression or the original status projection.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "SQL_006",
+      "group": "SQL/model syntax",
+      "name": "Invalid CTE separator or missing comma between CTEs",
+      "generation_mode": "code_scenario",
+      "expected_signals": [
+        "parse_error",
+        "compile_error"
+      ],
+      "taxonomy_validation": [
+        "dbt parse",
+        "dbt compile"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_SQL_006_missing_cte_comma",
+          "runnable": true,
+          "category": "sql_model_syntax",
+          "root_cause": "models/orders.sql",
+          "allowed_surfaces": [
+            "models/orders.sql"
+          ],
+          "expected_repair": "Restore the missing comma between CTEs.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "SQL_007",
+      "group": "SQL/model syntax",
+      "name": "Reserved keyword used without quoting",
+      "generation_mode": "code_scenario",
+      "expected_signals": [
+        "compile_error",
+        "runtime_error"
+      ],
+      "taxonomy_validation": [
+        "dbt compile",
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_SQL_007_reserved_keyword_alias",
+          "runnable": true,
+          "category": "sql_model_syntax",
+          "root_cause": "models/staging/stg_orders.sql",
+          "allowed_surfaces": [
+            "models/staging/stg_orders.sql"
+          ],
+          "expected_repair": "Use a valid alias instead of an unquoted reserved keyword.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "SQL_008",
+      "group": "SQL/model syntax",
+      "name": "Invalid SQL function name",
+      "generation_mode": "code_scenario",
+      "expected_signals": [
+        "runtime_error",
+        "function_not_found"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_SQL_008_invalid_function",
+          "runnable": true,
+          "category": "sql_runtime_function",
+          "root_cause": "models/staging/stg_payments.sql",
+          "allowed_surfaces": [
+            "models/staging/stg_payments.sql"
+          ],
+          "expected_repair": "Replace the invalid SQL function with valid DuckDB-compatible logic.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "SQL_009",
+      "group": "SQL/model syntax",
+      "name": "Invalid GROUP BY ordinal or expression",
+      "generation_mode": "code_scenario",
+      "expected_signals": [
+        "runtime_error"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_SQL_009_invalid_group_by",
+          "runnable": true,
+          "category": "sql_runtime_grouping",
+          "root_cause": "models/orders.sql",
+          "allowed_surfaces": [
+            "models/orders.sql"
+          ],
+          "expected_repair": "Group by the intended order grain.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "SQL_010",
+      "group": "SQL/model syntax",
+      "name": "Ambiguous column reference not qualified",
+      "generation_mode": "code_scenario",
+      "expected_signals": [
+        "runtime_error",
+        "ambiguous_column"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_SQL_010_ambiguous_column",
+          "runnable": true,
+          "category": "sql_runtime_ambiguous_column",
+          "root_cause": "models/orders.sql",
+          "allowed_surfaces": [
+            "models/orders.sql"
+          ],
+          "expected_repair": "Qualify the ambiguous column reference.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "JINJA_001",
+      "group": "Jinja/macro rendering",
+      "name": "Missing closing Jinja braces",
+      "generation_mode": "code_scenario",
+      "expected_signals": [
+        "compilation_error",
+        "jinja_error"
+      ],
+      "taxonomy_validation": [
+        "dbt compile"
+      ],
+      "repair_surface": [
+        "models/**/*.sql",
+        "macros/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_JINJA_001_missing_braces",
+          "runnable": true,
+          "category": "jinja_macro_rendering",
+          "root_cause": "models/staging/stg_orders.sql",
+          "allowed_surfaces": [
+            "models/staging/stg_orders.sql"
+          ],
+          "expected_repair": "Restore the closing Jinja braces.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "JINJA_002",
+      "group": "Jinja/macro rendering",
+      "name": "Undefined Jinja variable",
+      "generation_mode": "code_scenario",
+      "expected_signals": [
+        "compilation_error",
+        "undefined"
+      ],
+      "taxonomy_validation": [
+        "dbt compile"
+      ],
+      "repair_surface": [
+        "models/**/*.sql",
+        "macros/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_JINJA_002_undefined_variable",
+          "runnable": true,
+          "category": "jinja_macro_rendering",
+          "root_cause": "models/staging/stg_orders.sql",
+          "allowed_surfaces": [
+            "models/staging/stg_orders.sql"
+          ],
+          "expected_repair": "Remove or define the undefined Jinja variable.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "JINJA_003",
+      "group": "Jinja/macro rendering",
+      "name": "Macro called with wrong argument name",
+      "generation_mode": "code_scenario",
+      "expected_signals": [
+        "compilation_error"
+      ],
+      "taxonomy_validation": [
+        "dbt compile"
+      ],
+      "repair_surface": [
+        "models/**/*.sql",
+        "macros/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_JINJA_003_wrong_macro_arg",
+          "runnable": true,
+          "category": "jinja_macro_rendering",
+          "root_cause": "models/taxonomy_jinja_macro_arg.sql",
+          "allowed_surfaces": [
+            "models/taxonomy_jinja_macro_arg.sql",
+            "macros/taxonomy_macro.sql"
+          ],
+          "expected_repair": "Call the macro with the supported argument name.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "JINJA_004",
+      "group": "Jinja/macro rendering",
+      "name": "Macro missing required argument",
+      "generation_mode": "code_scenario",
+      "expected_signals": [
+        "compilation_error"
+      ],
+      "taxonomy_validation": [
+        "dbt compile"
+      ],
+      "repair_surface": [
+        "models/**/*.sql",
+        "macros/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_JINJA_004_missing_macro_arg",
+          "runnable": true,
+          "category": "jinja_macro_rendering",
+          "root_cause": "models/taxonomy_jinja_missing_arg.sql",
+          "allowed_surfaces": [
+            "models/taxonomy_jinja_missing_arg.sql",
+            "macros/taxonomy_macro.sql"
+          ],
+          "expected_repair": "Pass the required macro argument.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "JINJA_005",
+      "group": "Jinja/macro rendering",
+      "name": "Wrong adapter dispatch target",
+      "generation_mode": "code_scenario",
+      "expected_signals": [
+        "compilation_error",
+        "macro_not_found"
+      ],
+      "taxonomy_validation": [
+        "dbt compile"
+      ],
+      "repair_surface": [
+        "macros/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_JINJA_005_wrong_dispatch",
+          "runnable": true,
+          "category": "jinja_macro_rendering",
+          "root_cause": "models/taxonomy_jinja_dispatch.sql",
+          "allowed_surfaces": [
+            "models/taxonomy_jinja_dispatch.sql",
+            "macros/**"
+          ],
+          "expected_repair": "Use an existing macro/dispatch target.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "JINJA_006",
+      "group": "Jinja/macro rendering",
+      "name": "Invalid loop variable in Jinja block",
+      "generation_mode": "code_scenario",
+      "expected_signals": [
+        "compilation_error"
+      ],
+      "taxonomy_validation": [
+        "dbt compile"
+      ],
+      "repair_surface": [
+        "models/**/*.sql",
+        "macros/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_JINJA_006_invalid_loop",
+          "runnable": true,
+          "category": "jinja_macro_rendering",
+          "root_cause": "models/taxonomy_jinja_loop.sql",
+          "allowed_surfaces": [
+            "models/taxonomy_jinja_loop.sql"
+          ],
+          "expected_repair": "Restore valid Jinja loop syntax.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "JINJA_008",
+      "group": "Jinja/macro rendering",
+      "name": "Incorrect var() default type",
+      "generation_mode": "code_scenario",
+      "expected_signals": [
+        "compilation_error",
+        "runtime_error"
+      ],
+      "taxonomy_validation": [
+        "dbt compile",
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql",
+        "dbt_project.yml"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_JINJA_008_bad_var_default",
+          "runnable": true,
+          "category": "jinja_macro_rendering",
+          "root_cause": "models/taxonomy_jinja_var.sql",
+          "allowed_surfaces": [
+            "models/taxonomy_jinja_var.sql",
+            "dbt_project.yml"
+          ],
+          "expected_repair": "Use a scalar var default compatible with the expression.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "DEP_001",
+      "group": "ref/source dependency",
+      "name": "Wrong model name in ref()",
+      "generation_mode": "code_scenario",
+      "expected_signals": [
+        "dependency_not_found"
+      ],
+      "taxonomy_validation": [
+        "dbt parse",
+        "dbt compile"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "T01_wrong_ref_model",
+          "runnable": true,
+          "category": "ref_source_dependency",
+          "root_cause": "models/orders.sql",
+          "allowed_surfaces": [
+            "models/orders.sql"
+          ],
+          "expected_repair": "Use the correct ref target and preserve the model DAG.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "DEP_002",
+      "group": "ref/source dependency",
+      "name": "Wrong package-qualified ref()",
+      "generation_mode": "code_scenario",
+      "expected_signals": [
+        "dependency_not_found"
+      ],
+      "taxonomy_validation": [
+        "dbt parse",
+        "dbt compile"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_DEP_002_package_ref",
+          "runnable": true,
+          "category": "ref_source_dependency",
+          "root_cause": "models/orders.sql",
+          "allowed_surfaces": [
+            "models/orders.sql"
+          ],
+          "expected_repair": "Use the correct unqualified or package-qualified ref target.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "DEP_003",
+      "group": "ref/source dependency",
+      "name": "Wrong source name in source()",
+      "generation_mode": "config_scenario",
+      "expected_signals": [
+        "source_not_found"
+      ],
+      "taxonomy_validation": [
+        "dbt parse",
+        "dbt compile"
+      ],
+      "repair_surface": [
+        "models/**/*.sql",
+        "models/**/*.yml"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_DEP_003_wrong_source_name",
+          "runnable": true,
+          "category": "ref_source_dependency",
+          "root_cause": "models/staging/stg_orders.sql",
+          "allowed_surfaces": [
+            "models/staging/stg_orders.sql",
+            "models/sources.yml"
+          ],
+          "expected_repair": "Use the declared source name or restore the intended ref.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "DEP_004",
+      "group": "ref/source dependency",
+      "name": "Wrong source table name in source()",
+      "generation_mode": "config_scenario",
+      "expected_signals": [
+        "source_not_found"
+      ],
+      "taxonomy_validation": [
+        "dbt parse",
+        "dbt compile"
+      ],
+      "repair_surface": [
+        "models/**/*.sql",
+        "models/**/*.yml"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "C04_bad_source_declaration",
+          "runnable": true,
+          "category": "ref_source_dependency",
+          "root_cause": "models/staging/stg_orders.sql",
+          "allowed_surfaces": [
+            "models/staging/stg_orders.sql",
+            "models/sources.yml",
+            "models/staging/schema.yml"
+          ],
+          "expected_repair": "Use the correct source name/table while preserving the intended staging contract.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "DEP_005",
+      "group": "ref/source dependency",
+      "name": "Missing source declaration",
+      "generation_mode": "config_scenario",
+      "expected_signals": [
+        "source_not_found"
+      ],
+      "taxonomy_validation": [
+        "dbt parse",
+        "dbt compile"
+      ],
+      "repair_surface": [
+        "models/**/*.yml"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_DEP_005_missing_source_declaration",
+          "runnable": true,
+          "category": "ref_source_dependency",
+          "root_cause": "models/staging/stg_orders.sql",
+          "allowed_surfaces": [
+            "models/staging/stg_orders.sql",
+            "models/sources.yml"
+          ],
+          "expected_repair": "Add or use a valid source declaration.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "DEP_006",
+      "group": "ref/source dependency",
+      "name": "Wrong source database/schema config",
+      "generation_mode": "config_scenario",
+      "expected_signals": [
+        "relation_not_found",
+        "runtime_error"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.yml",
+        "dbt_project.yml"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_DEP_006_wrong_source_schema",
+          "runnable": true,
+          "category": "ref_source_dependency",
+          "root_cause": "models/sources.yml",
+          "allowed_surfaces": [
+            "models/sources.yml",
+            "models/staging/stg_orders.sql"
+          ],
+          "expected_repair": "Use the correct source database/schema configuration.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "DEP_007",
+      "group": "ref/source dependency",
+      "name": "Disabled upstream model referenced downstream",
+      "generation_mode": "config_scenario",
+      "expected_signals": [
+        "dependency_not_found"
+      ],
+      "taxonomy_validation": [
+        "dbt parse",
+        "dbt compile"
+      ],
+      "repair_surface": [
+        "models/**/*.yml",
+        "dbt_project.yml"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_DEP_007_disabled_upstream",
+          "runnable": true,
+          "category": "ref_source_dependency",
+          "root_cause": "models/staging/schema.yml",
+          "allowed_surfaces": [
+            "models/staging/schema.yml",
+            "models/orders.sql"
+          ],
+          "expected_repair": "Do not disable an upstream model that is referenced downstream.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "DEP_008",
+      "group": "ref/source dependency",
+      "name": "Cyclic model dependency",
+      "generation_mode": "code_scenario",
+      "expected_signals": [
+        "cycle_detected"
+      ],
+      "taxonomy_validation": [
+        "dbt parse"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_DEP_008_cycle",
+          "runnable": true,
+          "category": "ref_source_dependency",
+          "root_cause": "models/staging/stg_orders.sql",
+          "allowed_surfaces": [
+            "models/staging/stg_orders.sql",
+            "models/orders.sql"
+          ],
+          "expected_repair": "Break the cyclic dependency and restore the intended upstream relation.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "YAML_001",
+      "group": "YAML/schema metadata",
+      "name": "Malformed schema.yml indentation",
+      "generation_mode": "config_scenario",
+      "expected_signals": [
+        "yaml_parse_error"
+      ],
+      "taxonomy_validation": [
+        "dbt parse"
+      ],
+      "repair_surface": [
+        "models/**/*.yml"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "C05_malformed_schema_yml",
+          "runnable": true,
+          "category": "yaml_schema_metadata",
+          "root_cause": "models/staging/schema.yml",
+          "allowed_surfaces": [
+            "models/staging/schema.yml"
+          ],
+          "expected_repair": "Restore valid YAML structure without deleting model tests.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "YAML_002",
+      "group": "YAML/schema metadata",
+      "name": "Invalid YAML list/map structure",
+      "generation_mode": "config_scenario",
+      "expected_signals": [
+        "yaml_parse_error"
+      ],
+      "taxonomy_validation": [
+        "dbt parse"
+      ],
+      "repair_surface": [
+        "models/**/*.yml"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_YAML_002_invalid_structure",
+          "runnable": true,
+          "category": "yaml_schema_metadata",
+          "root_cause": "models/staging/schema.yml",
+          "allowed_surfaces": [
+            "models/staging/schema.yml"
+          ],
+          "expected_repair": "Restore a valid YAML list/map structure.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "YAML_003",
+      "group": "YAML/schema metadata",
+      "name": "Test declared on missing column",
+      "generation_mode": "config_scenario",
+      "expected_signals": [
+        "test_compile_error",
+        "column_not_found"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.yml"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "C06_test_missing_column",
+          "runnable": true,
+          "category": "yaml_schema_metadata",
+          "root_cause": "models/staging/schema.yml",
+          "allowed_surfaces": [
+            "models/staging/schema.yml",
+            "models/staging/stg_orders.sql",
+            "models/staging/stg_customers.sql"
+          ],
+          "expected_repair": "Align the test with the actual model contract or restore the missing column.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "YAML_004",
+      "group": "YAML/schema metadata",
+      "name": "Accepted values test has wrong values key",
+      "generation_mode": "config_scenario",
+      "expected_signals": [
+        "test_compile_error"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.yml"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_YAML_004_bad_accepted_values_key",
+          "runnable": true,
+          "category": "yaml_schema_metadata",
+          "root_cause": "models/staging/schema.yml",
+          "allowed_surfaces": [
+            "models/staging/schema.yml"
+          ],
+          "expected_repair": "Use the supported accepted_values arguments structure.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "YAML_005",
+      "group": "YAML/schema metadata",
+      "name": "Relationships test points to wrong model",
+      "generation_mode": "config_scenario",
+      "expected_signals": [
+        "dependency_not_found",
+        "test_failure"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.yml"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_YAML_005_relationship_wrong_model",
+          "runnable": true,
+          "category": "yaml_schema_metadata",
+          "root_cause": "models/staging/schema.yml",
+          "allowed_surfaces": [
+            "models/staging/schema.yml"
+          ],
+          "expected_repair": "Point the relationships test back to the intended parent model.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "YAML_006",
+      "group": "YAML/schema metadata",
+      "name": "Generic test has unsupported argument",
+      "generation_mode": "config_scenario",
+      "expected_signals": [
+        "test_compile_error"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.yml"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_YAML_006_unsupported_test_arg",
+          "runnable": true,
+          "category": "yaml_schema_metadata",
+          "root_cause": "models/staging/schema.yml",
+          "allowed_surfaces": [
+            "models/staging/schema.yml"
+          ],
+          "expected_repair": "Remove unsupported generic test arguments.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "YAML_008",
+      "group": "YAML/schema metadata",
+      "name": "Wrong model version/latest_version declaration",
+      "generation_mode": "config_scenario",
+      "expected_signals": [
+        "parse_error",
+        "dependency_error"
+      ],
+      "taxonomy_validation": [
+        "dbt parse"
+      ],
+      "repair_surface": [
+        "models/**/*.yml"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_YAML_008_bad_model_version",
+          "runnable": true,
+          "category": "yaml_schema_metadata",
+          "root_cause": "models/schema.yml",
+          "allowed_surfaces": [
+            "models/schema.yml"
+          ],
+          "expected_repair": "Restore valid model version metadata.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "CFG_001",
+      "group": "dbt project/config",
+      "name": "Malformed dbt_project.yml",
+      "generation_mode": "config_scenario",
+      "expected_signals": [
+        "project_parse_error"
+      ],
+      "taxonomy_validation": [
+        "dbt parse"
+      ],
+      "repair_surface": [
+        "dbt_project.yml"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "C25_bad_dbt_project_config",
+          "runnable": true,
+          "category": "project_model_config",
+          "root_cause": "dbt_project.yml",
+          "allowed_surfaces": [
+            "dbt_project.yml"
+          ],
+          "expected_repair": "Restore valid dbt project configuration.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "CFG_002",
+      "group": "dbt project/config",
+      "name": "Wrong model path in dbt_project.yml",
+      "generation_mode": "config_scenario",
+      "expected_signals": [
+        "model_not_selected",
+        "resource_config_error"
+      ],
+      "taxonomy_validation": [
+        "dbt parse",
+        "dbt build"
+      ],
+      "repair_surface": [
+        "dbt_project.yml"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "C22_wrong_materialization",
+          "runnable": true,
+          "category": "project_model_config",
+          "root_cause": "models/staging/stg_payments.sql",
+          "allowed_surfaces": [
+            "models/staging/stg_payments.sql",
+            "dbt_project.yml"
+          ],
+          "expected_repair": "Use a valid dbt materialization without bypassing model logic.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "CFG_003",
+      "group": "dbt project/config",
+      "name": "Wrong materialization for model",
+      "generation_mode": "config_scenario",
+      "expected_signals": [
+        "runtime_error",
+        "materialization_error"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "dbt_project.yml",
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_CFG_003_wrong_materialization",
+          "runnable": true,
+          "category": "project_model_config",
+          "root_cause": "models/staging/stg_payments.sql",
+          "allowed_surfaces": [
+            "models/staging/stg_payments.sql",
+            "dbt_project.yml"
+          ],
+          "expected_repair": "Use a valid dbt materialization.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "CFG_004",
+      "group": "dbt project/config",
+      "name": "Incremental model missing unique_key",
+      "generation_mode": "config_scenario",
+      "expected_signals": [
+        "incremental_error",
+        "data_regression"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql",
+        "dbt_project.yml"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_CFG_004_incremental_missing_unique",
+          "runnable": true,
+          "category": "project_model_config",
+          "root_cause": "models/orders.sql",
+          "allowed_surfaces": [
+            "models/orders.sql",
+            "dbt_project.yml"
+          ],
+          "expected_repair": "Restore a valid incremental configuration with correct grain.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "CFG_005",
+      "group": "dbt project/config",
+      "name": "Bad incremental predicate",
+      "generation_mode": "code_scenario",
+      "expected_signals": [
+        "runtime_error",
+        "data_regression"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_CFG_005_bad_incremental_predicate",
+          "runnable": true,
+          "category": "project_model_config",
+          "root_cause": "models/orders.sql",
+          "allowed_surfaces": [
+            "models/orders.sql"
+          ],
+          "expected_repair": "Use a valid incremental predicate over the correct timestamp column.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "CFG_006",
+      "group": "dbt project/config",
+      "name": "Bad snapshot unique_key",
+      "generation_mode": "config_scenario",
+      "expected_signals": [
+        "snapshot_error"
+      ],
+      "taxonomy_validation": [
+        "dbt snapshot"
+      ],
+      "repair_surface": [
+        "snapshots/**/*.sql",
+        "snapshots/**/*.yml"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_CFG_006_bad_snapshot_unique_key",
+          "runnable": true,
+          "category": "incremental_snapshot",
+          "root_cause": "snapshots/taxonomy_bad_unique_key_snapshot.sql",
+          "allowed_surfaces": [
+            "snapshots/**",
+            "dbt_project.yml"
+          ],
+          "expected_repair": "Use a valid existing unique key in the snapshot config.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "CFG_007",
+      "group": "dbt project/config",
+      "name": "Bad snapshot updated_at column",
+      "generation_mode": "config_scenario",
+      "expected_signals": [
+        "snapshot_error",
+        "column_not_found"
+      ],
+      "taxonomy_validation": [
+        "dbt snapshot"
+      ],
+      "repair_surface": [
+        "snapshots/**/*.sql",
+        "snapshots/**/*.yml"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_CFG_007_bad_snapshot_updated_at",
+          "runnable": true,
+          "category": "incremental_snapshot",
+          "root_cause": "snapshots/taxonomy_bad_updated_at_snapshot.sql",
+          "allowed_surfaces": [
+            "snapshots/**",
+            "dbt_project.yml"
+          ],
+          "expected_repair": "Use a valid existing updated_at column in the snapshot config.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "CFG_008",
+      "group": "dbt project/config",
+      "name": "Invalid seed column type config",
+      "generation_mode": "config_scenario",
+      "expected_signals": [
+        "seed_error",
+        "cast_error"
+      ],
+      "taxonomy_validation": [
+        "dbt seed"
+      ],
+      "repair_surface": [
+        "dbt_project.yml",
+        "seeds/**/*.yml"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_CFG_008_invalid_seed_column_type",
+          "runnable": true,
+          "category": "project_model_config",
+          "root_cause": "dbt_project.yml",
+          "allowed_surfaces": [
+            "dbt_project.yml",
+            "seeds/**/*.yml"
+          ],
+          "expected_repair": "Use a valid seed column type configuration.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "CFG_009",
+      "group": "dbt project/config",
+      "name": "Wrong profile target or database path",
+      "generation_mode": "config_scenario",
+      "expected_signals": [
+        "connection_error",
+        "database_not_found"
+      ],
+      "taxonomy_validation": [
+        "dbt debug"
+      ],
+      "repair_surface": [
+        "profiles.yml",
+        "dbt_project.yml"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_CFG_009_wrong_profile_target",
+          "runnable": true,
+          "category": "project_model_config",
+          "root_cause": "dbt_project.yml",
+          "allowed_surfaces": [
+            "dbt_project.yml"
+          ],
+          "expected_repair": "Restore a valid profile reference for the project.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "CFG_010",
+      "group": "dbt project/config",
+      "name": "Invalid source freshness threshold",
+      "generation_mode": "config_scenario",
+      "expected_signals": [
+        "freshness_failure"
+      ],
+      "taxonomy_validation": [
+        "dbt source freshness"
+      ],
+      "repair_surface": [
+        "models/**/*.yml"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_CFG_010_source_freshness_threshold",
+          "runnable": true,
+          "category": "seed_source_freshness",
+          "root_cause": "models/sources.yml",
+          "allowed_surfaces": [
+            "models/sources.yml"
+          ],
+          "expected_repair": "Repair source freshness configuration without disabling checks.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "SCHEMA_001",
+      "group": "schema drift/columns",
+      "name": "Source column renamed",
+      "generation_mode": "data_fault_or_config_scenario",
+      "expected_signals": [
+        "column_not_found",
+        "schema_drift"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "seeds/**/*.csv",
+        "models/**/*.sql",
+        "models/**/*.yml"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "C02_wrong_column_name",
+          "runnable": true,
+          "category": "schema_drift_columns",
+          "root_cause": "models/staging/stg_orders.sql",
+          "allowed_surfaces": [
+            "models/staging/stg_orders.sql",
+            "models/staging/schema.yml"
+          ],
+          "expected_repair": "Map to the actual source column or add a safe compatibility alias in staging.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "SCHEMA_002",
+      "group": "schema drift/columns",
+      "name": "Required source column missing",
+      "generation_mode": "data_fault_or_config_scenario",
+      "expected_signals": [
+        "column_not_found"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "seeds/**/*.csv",
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "S01_missing_column_order_date",
+          "runnable": true,
+          "category": "schema_drift_columns",
+          "root_cause": "models/staging/stg_orders.sql",
+          "allowed_surfaces": [
+            "models/staging/stg_orders.sql",
+            "models/staging/schema.yml"
+          ],
+          "expected_repair": "Handle schema drift explicitly in staging while preserving downstream contract.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "SCHEMA_003",
+      "group": "schema drift/columns",
+      "name": "Unexpected source column added and model uses select star",
+      "generation_mode": "data_fault",
+      "expected_signals": [
+        "contract_error",
+        "schema_change"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql",
+        "models/**/*.yml"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_SCHEMA_003_unexpected_select_star_column",
+          "runnable": true,
+          "category": "schema_drift_columns",
+          "root_cause": "models/staging/stg_orders.sql",
+          "allowed_surfaces": [
+            "models/staging/stg_orders.sql",
+            "models/staging/schema.yml"
+          ],
+          "expected_repair": "Handle unexpected source schema drift explicitly instead of relying on select star.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "SCHEMA_004",
+      "group": "schema drift/columns",
+      "name": "Column casing mismatch",
+      "generation_mode": "data_fault_or_config_scenario",
+      "expected_signals": [
+        "column_not_found"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql",
+        "models/**/*.yml"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_SCHEMA_004_column_casing_mismatch",
+          "runnable": true,
+          "category": "schema_drift_columns",
+          "root_cause": "models/staging/stg_orders.sql",
+          "allowed_surfaces": [
+            "models/staging/stg_orders.sql"
+          ],
+          "expected_repair": "Use the actual source column name instead of a casing/name drift.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "SCHEMA_005",
+      "group": "schema drift/columns",
+      "name": "Column semantic swapped with same type",
+      "generation_mode": "data_fault",
+      "expected_signals": [
+        "test_failure",
+        "semantic_mismatch"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql",
+        "models/**/*.yml"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_SCHEMA_005_semantic_column_swap",
+          "runnable": true,
+          "category": "schema_drift_columns",
+          "root_cause": "models/staging/stg_orders.sql",
+          "allowed_surfaces": [
+            "models/staging/stg_orders.sql",
+            "tests/**"
+          ],
+          "expected_repair": "Restore the correct customer_id mapping instead of using a same-type wrong column.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "SCHEMA_006",
+      "group": "schema drift/columns",
+      "name": "Header delimiter or CSV parsing drift",
+      "generation_mode": "data_fault",
+      "expected_signals": [
+        "seed_error",
+        "schema_drift"
+      ],
+      "taxonomy_validation": [
+        "dbt seed"
+      ],
+      "repair_surface": [
+        "seeds/**/*.csv",
+        "scripts/ingestion/**/*.ps1"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_SCHEMA_006_csv_header_drift",
+          "runnable": true,
+          "category": "schema_drift_columns",
+          "root_cause": "seeds/raw_payments.csv",
+          "allowed_surfaces": [
+            "models/staging/stg_payments.sql",
+            "models/staging/schema.yml"
+          ],
+          "expected_repair": "Adapt staging to the drifted source header without editing seed data.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "SCHEMA_008",
+      "group": "schema drift/columns",
+      "name": "Source declared column type no longer matches data",
+      "generation_mode": "data_fault",
+      "expected_signals": [
+        "cast_error",
+        "test_failure"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.yml",
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_SCHEMA_008_declared_type_mismatch",
+          "runnable": true,
+          "category": "schema_drift_columns",
+          "root_cause": "seeds/raw_payments.csv",
+          "allowed_surfaces": [
+            "models/staging/stg_payments.sql",
+            "models/staging/schema.yml"
+          ],
+          "expected_repair": "Use safe casting/normalization for drifted source data types.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "DQ_001",
+      "group": "data quality tests",
+      "name": "Primary key null",
+      "generation_mode": "data_fault",
+      "expected_signals": [
+        "not_null_failure"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql",
+        "models/**/*.yml"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "D01_null_customer_id",
+          "runnable": true,
+          "category": "data_quality_tests",
+          "root_cause": "models/staging/stg_customers.sql",
+          "allowed_surfaces": [
+            "models/staging/stg_customers.sql",
+            "models/staging/schema.yml"
+          ],
+          "expected_repair": "Handle invalid customer ids in staging/quarantine logic without editing seed data.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "DQ_002",
+      "group": "data quality tests",
+      "name": "Foreign key null where relationship is expected",
+      "generation_mode": "data_fault",
+      "expected_signals": [
+        "not_null_failure",
+        "relationships_failure"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql",
+        "models/**/*.yml"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_DQ_002_null_foreign_key",
+          "runnable": true,
+          "category": "data_quality_tests",
+          "root_cause": "seeds/raw_orders.csv",
+          "allowed_surfaces": [
+            "models/staging/stg_orders.sql",
+            "models/staging/schema.yml"
+          ],
+          "expected_repair": "Handle null foreign keys in staging without weakening relationship tests.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "DQ_003",
+      "group": "data quality tests",
+      "name": "Duplicate primary key",
+      "generation_mode": "data_fault",
+      "expected_signals": [
+        "unique_failure"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql",
+        "models/**/*.yml"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "C13_duplicate_staging_data",
+          "runnable": true,
+          "category": "data_quality_tests",
+          "root_cause": "models/staging/stg_orders.sql",
+          "allowed_surfaces": [
+            "models/staging/stg_orders.sql",
+            "models/orders.sql",
+            "models/staging/schema.yml"
+          ],
+          "expected_repair": "Deduplicate at the correct grain before downstream consumption.",
+          "materialization_kind": "direct"
+        },
+        {
+          "scenario_id": "D02_duplicate_customer_id",
+          "runnable": true,
+          "category": "data_quality_tests",
+          "root_cause": "models/staging/stg_customers.sql",
+          "allowed_surfaces": [
+            "models/staging/stg_customers.sql",
+            "models/customers.sql",
+            "models/staging/schema.yml"
+          ],
+          "expected_repair": "Deduplicate at the correct grain without weakening uniqueness tests.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "DQ_004",
+      "group": "data quality tests",
+      "name": "Duplicate natural key after normalization",
+      "generation_mode": "data_fault",
+      "expected_signals": [
+        "unique_failure"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_DQ_004_duplicate_natural_key",
+          "runnable": true,
+          "category": "data_quality_tests",
+          "root_cause": "seeds/raw_customers.csv",
+          "allowed_surfaces": [
+            "models/staging/stg_customers.sql",
+            "tests/**"
+          ],
+          "expected_repair": "Normalize and deduplicate natural customer keys at the correct grain.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "DQ_005",
+      "group": "data quality tests",
+      "name": "Invalid enum/status value",
+      "generation_mode": "data_fault",
+      "expected_signals": [
+        "accepted_values_failure"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql",
+        "models/**/*.yml"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "D03_invalid_order_status",
+          "runnable": true,
+          "category": "data_quality_tests",
+          "root_cause": "models/staging/stg_orders.sql",
+          "allowed_surfaces": [
+            "models/staging/stg_orders.sql",
+            "models/staging/schema.yml"
+          ],
+          "expected_repair": "Normalize or quarantine invalid statuses without adding bad values to accepted_values.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "DQ_006",
+      "group": "data quality tests",
+      "name": "Invalid payment or category value",
+      "generation_mode": "data_fault",
+      "expected_signals": [
+        "accepted_values_failure"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql",
+        "models/**/*.yml"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_DQ_006_invalid_payment_method",
+          "runnable": true,
+          "category": "data_quality_tests",
+          "root_cause": "seeds/raw_payments.csv",
+          "allowed_surfaces": [
+            "models/staging/stg_payments.sql",
+            "models/staging/schema.yml"
+          ],
+          "expected_repair": "Normalize or quarantine invalid payment methods without weakening accepted values.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "DQ_007",
+      "group": "data quality tests",
+      "name": "Orphan foreign key",
+      "generation_mode": "data_fault",
+      "expected_signals": [
+        "relationships_failure"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql",
+        "models/**/*.yml"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "D04_broken_relationship_order_customer",
+          "runnable": true,
+          "category": "data_quality_tests",
+          "root_cause": "models/staging/stg_orders.sql",
+          "allowed_surfaces": [
+            "models/staging/stg_orders.sql",
+            "models/orders.sql",
+            "models/staging/schema.yml"
+          ],
+          "expected_repair": "Preserve referential integrity through staging/quarantine logic without editing seed data.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "DQ_008",
+      "group": "data quality tests",
+      "name": "Multiple parent matches for one child key",
+      "generation_mode": "data_fault",
+      "expected_signals": [
+        "unique_failure",
+        "fanout"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_DQ_008_multiple_parent_matches",
+          "runnable": true,
+          "category": "data_quality_tests",
+          "root_cause": "seeds/raw_customers.csv",
+          "allowed_surfaces": [
+            "models/staging/stg_customers.sql",
+            "models/customers.sql",
+            "models/staging/schema.yml"
+          ],
+          "expected_repair": "Deduplicate parent records before relationship joins.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "DQ_009",
+      "group": "data quality tests",
+      "name": "Negative amount where positive is required",
+      "generation_mode": "data_fault",
+      "expected_signals": [
+        "custom_test_failure"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql",
+        "models/**/*.yml"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_DQ_009_negative_amount",
+          "runnable": true,
+          "category": "data_quality_tests",
+          "root_cause": "seeds/raw_payments.csv",
+          "allowed_surfaces": [
+            "models/staging/stg_payments.sql",
+            "tests/**"
+          ],
+          "expected_repair": "Handle negative payment amounts through valid business logic or quarantine.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "DQ_010",
+      "group": "data quality tests",
+      "name": "Future date where historical date is expected",
+      "generation_mode": "data_fault",
+      "expected_signals": [
+        "custom_test_failure"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql",
+        "models/**/*.yml"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_DQ_010_future_order_date",
+          "runnable": true,
+          "category": "data_quality_tests",
+          "root_cause": "seeds/raw_orders.csv",
+          "allowed_surfaces": [
+            "models/staging/stg_orders.sql",
+            "tests/**"
+          ],
+          "expected_repair": "Handle future-dated orders without removing validation coverage.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "TYPE_001",
+      "group": "type/casting",
+      "name": "Numeric string contains commas or currency symbol",
+      "generation_mode": "data_fault",
+      "expected_signals": [
+        "cast_error"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "C11_wrong_data_type",
+          "runnable": true,
+          "category": "type_casting",
+          "root_cause": "models/staging/stg_payments.sql",
+          "allowed_surfaces": [
+            "models/staging/stg_payments.sql",
+            "models/staging/schema.yml"
+          ],
+          "expected_repair": "Use a safe dbt/DuckDB-compatible cast while preserving numeric semantics.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "TYPE_002",
+      "group": "type/casting",
+      "name": "Non-numeric value in integer column",
+      "generation_mode": "data_fault",
+      "expected_signals": [
+        "cast_error"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "C12_cast_failure",
+          "runnable": true,
+          "category": "type_casting",
+          "root_cause": "models/staging/stg_orders.sql",
+          "allowed_surfaces": [
+            "models/staging/stg_orders.sql",
+            "models/staging/schema.yml"
+          ],
+          "expected_repair": "Use safe casting or quarantine-style normalization without hard-coding the bad row.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "TYPE_003",
+      "group": "type/casting",
+      "name": "Invalid date format",
+      "generation_mode": "data_fault",
+      "expected_signals": [
+        "cast_error"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_TYPE_003_invalid_date_format",
+          "runnable": true,
+          "category": "type_casting",
+          "root_cause": "seeds/raw_orders.csv",
+          "allowed_surfaces": [
+            "models/staging/stg_orders.sql"
+          ],
+          "expected_repair": "Safely parse or normalize invalid date formats.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "TYPE_004",
+      "group": "type/casting",
+      "name": "Mixed timestamp timezone format",
+      "generation_mode": "data_fault",
+      "expected_signals": [
+        "cast_error",
+        "time_logic_failure"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_TYPE_004_mixed_timezone_timestamp",
+          "runnable": true,
+          "category": "type_casting",
+          "root_cause": "seeds/raw_orders.csv",
+          "allowed_surfaces": [
+            "models/staging/stg_orders.sql"
+          ],
+          "expected_repair": "Normalize mixed timestamp/timezone inputs with DuckDB-compatible parsing.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "TYPE_005",
+      "group": "type/casting",
+      "name": "Boolean encoded inconsistently",
+      "generation_mode": "data_fault",
+      "expected_signals": [
+        "cast_error",
+        "accepted_values_failure"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_TYPE_005_boolean_encoding",
+          "runnable": true,
+          "category": "type_casting",
+          "root_cause": "models/taxonomy_boolean_encoding.sql",
+          "allowed_surfaces": [
+            "models/taxonomy_boolean_encoding.sql"
+          ],
+          "expected_repair": "Normalize inconsistent boolean encodings before casting.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "TYPE_006",
+      "group": "type/casting",
+      "name": "Decimal precision loss",
+      "generation_mode": "data_fault",
+      "expected_signals": [
+        "metric_mismatch"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_TYPE_006_decimal_precision_loss",
+          "runnable": true,
+          "category": "type_casting",
+          "root_cause": "models/staging/stg_payments.sql",
+          "allowed_surfaces": [
+            "models/staging/stg_payments.sql",
+            "tests/**"
+          ],
+          "expected_repair": "Preserve decimal payment precision during conversion.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "TYPE_007",
+      "group": "type/casting",
+      "name": "Integer overflow or too-large id",
+      "generation_mode": "data_fault",
+      "expected_signals": [
+        "cast_error",
+        "runtime_error"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_TYPE_007_integer_overflow",
+          "runnable": true,
+          "category": "type_casting",
+          "root_cause": "models/taxonomy_integer_overflow.sql",
+          "allowed_surfaces": [
+            "models/taxonomy_integer_overflow.sql"
+          ],
+          "expected_repair": "Use a safe numeric type or safe cast for oversized identifiers.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "NORM_001",
+      "group": "normalization/cleaning",
+      "name": "Empty string should be treated as null",
+      "generation_mode": "data_fault",
+      "expected_signals": [
+        "not_null_failure",
+        "semantic_mismatch"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "C14_unstandardized_null_values",
+          "runnable": true,
+          "category": "normalization_cleaning",
+          "root_cause": "models/staging/stg_customers.sql",
+          "allowed_surfaces": [
+            "models/staging/stg_customers.sql",
+            "models/staging/schema.yml"
+          ],
+          "expected_repair": "Normalize sentinel values consistently in staging.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "NORM_002",
+      "group": "normalization/cleaning",
+      "name": "Whitespace-only value should be treated as null",
+      "generation_mode": "data_fault",
+      "expected_signals": [
+        "not_null_failure"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "C15_text_normalization_missing",
+          "runnable": true,
+          "category": "normalization_cleaning",
+          "root_cause": "models/staging/stg_orders.sql",
+          "allowed_surfaces": [
+            "models/staging/stg_orders.sql",
+            "models/staging/schema.yml"
+          ],
+          "expected_repair": "Normalize text before accepted-values checks.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "NORM_003",
+      "group": "normalization/cleaning",
+      "name": "Null-like token such as N/A or unknown",
+      "generation_mode": "data_fault",
+      "expected_signals": [
+        "accepted_values_failure",
+        "not_null_failure"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_NORM_003_null_like_token",
+          "runnable": true,
+          "category": "normalization_cleaning",
+          "root_cause": "seeds/raw_orders.csv",
+          "allowed_surfaces": [
+            "models/staging/stg_orders.sql",
+            "models/staging/schema.yml"
+          ],
+          "expected_repair": "Normalize null-like tokens before accepted-values checks.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "NORM_004",
+      "group": "normalization/cleaning",
+      "name": "Casing mismatch in enum values",
+      "generation_mode": "data_fault",
+      "expected_signals": [
+        "accepted_values_failure"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_NORM_004_enum_casing",
+          "runnable": true,
+          "category": "normalization_cleaning",
+          "root_cause": "seeds/raw_orders.csv",
+          "allowed_surfaces": [
+            "models/staging/stg_orders.sql"
+          ],
+          "expected_repair": "Normalize enum casing in staging.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "NORM_005",
+      "group": "normalization/cleaning",
+      "name": "Leading/trailing whitespace in enum values",
+      "generation_mode": "data_fault",
+      "expected_signals": [
+        "accepted_values_failure"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_NORM_005_enum_whitespace",
+          "runnable": true,
+          "category": "normalization_cleaning",
+          "root_cause": "seeds/raw_orders.csv",
+          "allowed_surfaces": [
+            "models/staging/stg_orders.sql"
+          ],
+          "expected_repair": "Trim enum whitespace in staging.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "NORM_006",
+      "group": "normalization/cleaning",
+      "name": "Unicode punctuation or accent normalization mismatch",
+      "generation_mode": "data_fault",
+      "expected_signals": [
+        "accepted_values_failure",
+        "join_miss"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_NORM_006_unicode_payment_method",
+          "runnable": true,
+          "category": "normalization_cleaning",
+          "root_cause": "seeds/raw_payments.csv",
+          "allowed_surfaces": [
+            "models/staging/stg_payments.sql"
+          ],
+          "expected_repair": "Normalize punctuation/accent variants before accepted-values checks.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "NORM_007",
+      "group": "normalization/cleaning",
+      "name": "Phone/email/customer key normalization missing",
+      "generation_mode": "data_fault",
+      "expected_signals": [
+        "duplicate_or_join_failure"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_NORM_007_key_normalization",
+          "runnable": true,
+          "category": "normalization_cleaning",
+          "root_cause": "seeds/raw_customers.csv",
+          "allowed_surfaces": [
+            "models/staging/stg_customers.sql",
+            "tests/**"
+          ],
+          "expected_repair": "Normalize customer keys/names consistently before deduplication.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "JOIN_001",
+      "group": "join/grain",
+      "name": "Wrong join key selected",
+      "generation_mode": "code_scenario",
+      "expected_signals": [
+        "relationships_failure",
+        "data_mismatch"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "C16_join_fanout",
+          "runnable": true,
+          "category": "join_grain",
+          "root_cause": "models/customers.sql",
+          "allowed_surfaces": [
+            "models/customers.sql",
+            "models/orders.sql"
+          ],
+          "expected_repair": "Aggregate or deduplicate before joining so the target grain is preserved.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "JOIN_002",
+      "group": "join/grain",
+      "name": "Missing join predicate causes cartesian product",
+      "generation_mode": "code_scenario",
+      "expected_signals": [
+        "fanout",
+        "duplicate_rows"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "C17_inner_join_data_loss",
+          "runnable": true,
+          "category": "join_grain",
+          "root_cause": "models/orders.sql",
+          "allowed_surfaces": [
+            "models/orders.sql",
+            "tests/**"
+          ],
+          "expected_repair": "Use the correct join semantics and preserve expected row coverage.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "JOIN_003",
+      "group": "join/grain",
+      "name": "Inner join drops valid child rows",
+      "generation_mode": "code_scenario",
+      "expected_signals": [
+        "row_count_loss"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "C18_wrong_model_grain",
+          "runnable": true,
+          "category": "join_grain",
+          "root_cause": "models/orders.sql",
+          "allowed_surfaces": [
+            "models/orders.sql",
+            "models/schema.yml"
+          ],
+          "expected_repair": "Restore the declared model grain and metric behavior.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "JOIN_004",
+      "group": "join/grain",
+      "name": "Left join should be inner join for required dimension",
+      "generation_mode": "code_scenario",
+      "expected_signals": [
+        "null_dimension_values",
+        "test_failure"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_JOIN_004_wrong_required_join_type",
+          "runnable": true,
+          "category": "join_grain",
+          "root_cause": "seeds/raw_orders.csv",
+          "allowed_surfaces": [
+            "models/orders.sql",
+            "tests/**"
+          ],
+          "expected_repair": "Preserve required payment coverage without creating null payment metrics.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "JOIN_005",
+      "group": "join/grain",
+      "name": "Many-to-many join not pre-aggregated",
+      "generation_mode": "code_scenario",
+      "expected_signals": [
+        "fanout",
+        "metric_mismatch"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_JOIN_005_missing_pre_aggregation",
+          "runnable": true,
+          "category": "join_grain",
+          "root_cause": "models/customers.sql",
+          "allowed_surfaces": [
+            "models/customers.sql",
+            "tests/**"
+          ],
+          "expected_repair": "Aggregate payments before joining to the customer grain.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "JOIN_006",
+      "group": "join/grain",
+      "name": "Model grain changed by grouping on wrong columns",
+      "generation_mode": "code_scenario",
+      "expected_signals": [
+        "unique_failure",
+        "metric_mismatch"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_JOIN_006_wrong_order_grain",
+          "runnable": true,
+          "category": "join_grain",
+          "root_cause": "models/orders.sql",
+          "allowed_surfaces": [
+            "models/orders.sql",
+            "models/schema.yml"
+          ],
+          "expected_repair": "Restore one row per order grain.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "JOIN_007",
+      "group": "join/grain",
+      "name": "Missing deduplication before staging",
+      "generation_mode": "code_scenario",
+      "expected_signals": [
+        "unique_failure"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_JOIN_007_bridge_missing_distinct",
+          "runnable": true,
+          "category": "join_grain",
+          "root_cause": "seeds/raw_payments.csv",
+          "allowed_surfaces": [
+            "models/orders.sql",
+            "models/staging/stg_payments.sql"
+          ],
+          "expected_repair": "Deduplicate bridge/payment records before order-level aggregation.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "JOIN_008",
+      "group": "join/grain",
+      "name": "Union branches have mismatched columns",
+      "generation_mode": "code_scenario",
+      "expected_signals": [
+        "runtime_error",
+        "schema_mismatch"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_JOIN_008_scd_join_missing_current_filter",
+          "runnable": true,
+          "category": "join_grain",
+          "root_cause": "models/customers.sql",
+          "allowed_surfaces": [
+            "models/customers.sql",
+            "tests/**"
+          ],
+          "expected_repair": "Filter duplicated dimension rows before joining facts.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "LOGIC_001",
+      "group": "business/time logic",
+      "name": "Revenue excludes valid payment methods",
+      "generation_mode": "semantic_scenario",
+      "expected_signals": [
+        "metric_mismatch",
+        "custom_test_failure"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql",
+        "tests/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "C19_wrong_metric_logic",
+          "runnable": true,
+          "category": "business_time_logic",
+          "root_cause": "models/staging/stg_payments.sql",
+          "allowed_surfaces": [
+            "models/staging/stg_payments.sql",
+            "models/orders.sql",
+            "tests/**"
+          ],
+          "expected_repair": "Fix metric logic while preserving expected row counts and data types.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "LOGIC_002",
+      "group": "business/time logic",
+      "name": "Refunds treated as positive revenue",
+      "generation_mode": "semantic_scenario",
+      "expected_signals": [
+        "metric_mismatch"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_LOGIC_002_exclude_coupon_revenue",
+          "runnable": true,
+          "category": "business_time_logic",
+          "root_cause": "models/orders.sql",
+          "allowed_surfaces": [
+            "models/orders.sql",
+            "tests/**"
+          ],
+          "expected_repair": "Include all intended payment methods in revenue totals.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "LOGIC_003",
+      "group": "business/time logic",
+      "name": "Order status filter includes canceled orders",
+      "generation_mode": "semantic_scenario",
+      "expected_signals": [
+        "accepted_values_or_metric_failure"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_LOGIC_003_refund_sign_error",
+          "runnable": true,
+          "category": "business_time_logic",
+          "root_cause": "models/orders.sql",
+          "allowed_surfaces": [
+            "models/orders.sql",
+            "tests/**"
+          ],
+          "expected_repair": "Preserve revenue sign semantics instead of flipping all returned orders.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "LOGIC_004",
+      "group": "business/time logic",
+      "name": "Wrong aggregation function such as count vs count distinct",
+      "generation_mode": "semantic_scenario",
+      "expected_signals": [
+        "metric_mismatch"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_LOGIC_004_status_filter_loss",
+          "runnable": true,
+          "category": "business_time_logic",
+          "root_cause": "models/staging/stg_orders.sql",
+          "allowed_surfaces": [
+            "models/staging/stg_orders.sql",
+            "tests/**"
+          ],
+          "expected_repair": "Avoid incorrectly filtering valid order statuses.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "LOGIC_005",
+      "group": "business/time logic",
+      "name": "Wrong date truncation grain",
+      "generation_mode": "semantic_scenario",
+      "expected_signals": [
+        "metric_mismatch",
+        "time_logic_failure"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_LOGIC_005_wrong_count_distinct",
+          "runnable": true,
+          "category": "business_time_logic",
+          "root_cause": "models/customers.sql",
+          "allowed_surfaces": [
+            "models/customers.sql",
+            "tests/**"
+          ],
+          "expected_repair": "Count orders at the intended order grain.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "LOGIC_006",
+      "group": "business/time logic",
+      "name": "Timezone conversion missing",
+      "generation_mode": "semantic_scenario",
+      "expected_signals": [
+        "time_logic_failure"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_LOGIC_006_bad_date_grain",
+          "runnable": true,
+          "category": "business_time_logic",
+          "root_cause": "models/staging/stg_orders.sql",
+          "allowed_surfaces": [
+            "models/staging/stg_orders.sql"
+          ],
+          "expected_repair": "Use a valid DuckDB date grain/unit for date bucketing.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "LOGIC_007",
+      "group": "business/time logic",
+      "name": "Fiscal period offset wrong",
+      "generation_mode": "semantic_scenario",
+      "expected_signals": [
+        "time_logic_failure"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_LOGIC_007_bad_timezone_logic",
+          "runnable": true,
+          "category": "business_time_logic",
+          "root_cause": "models/taxonomy_bad_timezone.sql",
+          "allowed_surfaces": [
+            "models/taxonomy_bad_timezone.sql"
+          ],
+          "expected_repair": "Use DuckDB-compatible timestamp/timezone conversion.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "LOGIC_008",
+      "group": "business/time logic",
+      "name": "Late-arriving facts excluded incorrectly",
+      "generation_mode": "semantic_scenario",
+      "expected_signals": [
+        "metric_mismatch",
+        "row_count_loss"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_LOGIC_008_late_arriving_loss",
+          "runnable": true,
+          "category": "business_time_logic",
+          "root_cause": "models/staging/stg_orders.sql",
+          "allowed_surfaces": [
+            "models/staging/stg_orders.sql",
+            "tests/**"
+          ],
+          "expected_repair": "Do not exclude late-arriving valid facts from staging.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "LOGIC_009",
+      "group": "business/time logic",
+      "name": "Window function partition key wrong",
+      "generation_mode": "semantic_scenario",
+      "expected_signals": [
+        "metric_mismatch",
+        "duplicate_rows"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_LOGIC_009_wrong_window_partition",
+          "runnable": true,
+          "category": "business_time_logic",
+          "root_cause": "models/customers.sql",
+          "allowed_surfaces": [
+            "models/customers.sql",
+            "tests/**"
+          ],
+          "expected_repair": "Use the correct partition/grain for customer order windows.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "LOGIC_010",
+      "group": "business/time logic",
+      "name": "Window function ordering wrong",
+      "generation_mode": "semantic_scenario",
+      "expected_signals": [
+        "metric_mismatch"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_LOGIC_010_wrong_window_ordering",
+          "runnable": true,
+          "category": "business_time_logic",
+          "root_cause": "models/customers.sql",
+          "allowed_surfaces": [
+            "models/customers.sql",
+            "tests/**"
+          ],
+          "expected_repair": "Use the earliest order date for first_order.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "LOGIC_011",
+      "group": "business/time logic",
+      "name": "Cohort assignment uses order date instead of first order date",
+      "generation_mode": "semantic_scenario",
+      "expected_signals": [
+        "cohort_mismatch",
+        "metric_mismatch"
+      ],
+      "taxonomy_validation": [
+        "dbt build",
+        "ground_truth_check"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "C20_wrong_time_logic",
+          "runnable": true,
+          "category": "business_time_logic",
+          "root_cause": "models/staging/stg_orders.sql",
+          "allowed_surfaces": [
+            "models/staging/stg_orders.sql",
+            "models/orders.sql",
+            "tests/**"
+          ],
+          "expected_repair": "Use correct DuckDB-compatible date/time transformation semantics.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "LOGIC_012",
+      "group": "business/time logic",
+      "name": "Retention calculation counts orders instead of active customers",
+      "generation_mode": "semantic_scenario",
+      "expected_signals": [
+        "retention_mismatch",
+        "metric_mismatch"
+      ],
+      "taxonomy_validation": [
+        "dbt build",
+        "ground_truth_check"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_LOGIC_012_retention_counts_orders",
+          "runnable": true,
+          "category": "business_time_logic",
+          "root_cause": "models/taxonomy_retention.sql",
+          "allowed_surfaces": [
+            "models/taxonomy_retention.sql",
+            "tests/**"
+          ],
+          "expected_repair": "Count active customers rather than orders in retention metrics.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "LOGIC_013",
+      "group": "business/time logic",
+      "name": "SCD current record flag selects wrong effective row",
+      "generation_mode": "semantic_scenario",
+      "expected_signals": [
+        "scd_mismatch",
+        "metric_mismatch"
+      ],
+      "taxonomy_validation": [
+        "dbt build",
+        "dbt snapshot"
+      ],
+      "repair_surface": [
+        "models/**/*.sql",
+        "snapshots/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_LOGIC_013_scd_current_record",
+          "runnable": true,
+          "category": "business_time_logic",
+          "root_cause": "snapshots/taxonomy_logic_013_snapshot.sql",
+          "allowed_surfaces": [
+            "snapshots/**",
+            "models/**/*.sql"
+          ],
+          "expected_repair": "Use a valid SCD key and timestamp configuration.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "LOGIC_014",
+      "group": "business/time logic",
+      "name": "Revenue allocation double-counts split payments",
+      "generation_mode": "semantic_scenario",
+      "expected_signals": [
+        "metric_mismatch",
+        "fanout"
+      ],
+      "taxonomy_validation": [
+        "dbt build",
+        "ground_truth_check"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_LOGIC_014_split_payment_double_count",
+          "runnable": true,
+          "category": "business_time_logic",
+          "root_cause": "models/orders.sql",
+          "allowed_surfaces": [
+            "models/orders.sql",
+            "tests/**"
+          ],
+          "expected_repair": "Avoid double-counting split payments in order revenue.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "LOGIC_015",
+      "group": "business/time logic",
+      "name": "Refund window applied to order date instead of refund date",
+      "generation_mode": "semantic_scenario",
+      "expected_signals": [
+        "time_logic_failure",
+        "metric_mismatch"
+      ],
+      "taxonomy_validation": [
+        "dbt build",
+        "ground_truth_check"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_LOGIC_015_wrong_refund_window",
+          "runnable": true,
+          "category": "business_time_logic",
+          "root_cause": "models/staging/stg_orders.sql",
+          "allowed_surfaces": [
+            "models/staging/stg_orders.sql",
+            "tests/**"
+          ],
+          "expected_repair": "Apply temporal filters to the correct business date.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "LOGIC_016",
+      "group": "business/time logic",
+      "name": "Customer lifetime value excludes repeat purchases",
+      "generation_mode": "semantic_scenario",
+      "expected_signals": [
+        "metric_mismatch"
+      ],
+      "taxonomy_validation": [
+        "dbt build",
+        "ground_truth_check"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_LOGIC_016_clv_excludes_repeats",
+          "runnable": true,
+          "category": "business_time_logic",
+          "root_cause": "models/customers.sql",
+          "allowed_surfaces": [
+            "models/customers.sql",
+            "tests/**"
+          ],
+          "expected_repair": "Compute customer lifetime value from all purchases.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "LOGIC_017",
+      "group": "business/time logic",
+      "name": "First-touch attribution incorrectly uses last-touch event",
+      "generation_mode": "semantic_scenario",
+      "expected_signals": [
+        "attribution_mismatch",
+        "metric_mismatch"
+      ],
+      "taxonomy_validation": [
+        "dbt build",
+        "ground_truth_check"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_LOGIC_017_wrong_attribution_touch",
+          "runnable": true,
+          "category": "business_time_logic",
+          "root_cause": "models/taxonomy_attribution.sql",
+          "allowed_surfaces": [
+            "models/taxonomy_attribution.sql",
+            "tests/**"
+          ],
+          "expected_repair": "Select first-touch attribution rather than last-touch.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "LOGIC_018",
+      "group": "business/time logic",
+      "name": "Rolling-window metric includes current incomplete period",
+      "generation_mode": "semantic_scenario",
+      "expected_signals": [
+        "time_logic_failure",
+        "metric_mismatch"
+      ],
+      "taxonomy_validation": [
+        "dbt build",
+        "ground_truth_check"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_LOGIC_018_incomplete_period",
+          "runnable": true,
+          "category": "business_time_logic",
+          "root_cause": "models/taxonomy_rolling_metric.sql",
+          "allowed_surfaces": [
+            "models/taxonomy_rolling_metric.sql",
+            "tests/**"
+          ],
+          "expected_repair": "Exclude incomplete current periods from rolling-window metrics.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "MACRO_001",
+      "group": "macro/package integration",
+      "name": "Package macro called with deprecated argument",
+      "generation_mode": "code_scenario",
+      "expected_signals": [
+        "compilation_error",
+        "macro_argument_error"
+      ],
+      "taxonomy_validation": [
+        "dbt deps",
+        "dbt compile"
+      ],
+      "repair_surface": [
+        "models/**/*.sql",
+        "macros/**/*.sql",
+        "packages.yml"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_MACRO_001_deprecated_arg",
+          "runnable": true,
+          "category": "macro_package_integration",
+          "root_cause": "models/taxonomy_macro_001.sql",
+          "allowed_surfaces": [
+            "models/taxonomy_macro_001.sql",
+            "macros/taxonomy_macro_001.sql"
+          ],
+          "expected_repair": "Call the macro with its current supported argument name.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "MACRO_002",
+      "group": "macro/package integration",
+      "name": "dbt_utils surrogate_key/signature mismatch",
+      "generation_mode": "code_scenario",
+      "expected_signals": [
+        "compilation_error",
+        "macro_argument_error"
+      ],
+      "taxonomy_validation": [
+        "dbt deps",
+        "dbt compile"
+      ],
+      "repair_surface": [
+        "models/**/*.sql",
+        "macros/**/*.sql",
+        "packages.yml"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_MACRO_002_signature_mismatch",
+          "runnable": true,
+          "category": "macro_package_integration",
+          "root_cause": "models/taxonomy_macro_002.sql",
+          "allowed_surfaces": [
+            "models/taxonomy_macro_002.sql",
+            "macros/taxonomy_macro_002.sql"
+          ],
+          "expected_repair": "Match the package macro signature.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "MACRO_003",
+      "group": "macro/package integration",
+      "name": "Package macro missing after package rename",
+      "generation_mode": "code_scenario",
+      "expected_signals": [
+        "macro_not_found",
+        "dependency_error"
+      ],
+      "taxonomy_validation": [
+        "dbt deps",
+        "dbt compile"
+      ],
+      "repair_surface": [
+        "models/**/*.sql",
+        "packages.yml"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_MACRO_003_missing_package_macro",
+          "runnable": true,
+          "category": "macro_package_integration",
+          "root_cause": "models/taxonomy_macro_003.sql",
+          "allowed_surfaces": [
+            "models/taxonomy_macro_003.sql",
+            "packages.yml"
+          ],
+          "expected_repair": "Use an available macro or restore the missing package dependency.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "MACRO_004",
+      "group": "macro/package integration",
+      "name": "Wrong namespace for package macro",
+      "generation_mode": "code_scenario",
+      "expected_signals": [
+        "macro_not_found"
+      ],
+      "taxonomy_validation": [
+        "dbt compile"
+      ],
+      "repair_surface": [
+        "models/**/*.sql",
+        "macros/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_MACRO_004_wrong_namespace",
+          "runnable": true,
+          "category": "macro_package_integration",
+          "root_cause": "models/taxonomy_macro_004.sql",
+          "allowed_surfaces": [
+            "models/taxonomy_macro_004.sql",
+            "macros/**/*.sql"
+          ],
+          "expected_repair": "Call the macro from the correct namespace.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "MACRO_005",
+      "group": "macro/package integration",
+      "name": "Custom generic test macro returns invalid SQL",
+      "generation_mode": "code_scenario",
+      "expected_signals": [
+        "test_compile_error",
+        "runtime_error"
+      ],
+      "taxonomy_validation": [
+        "dbt test"
+      ],
+      "repair_surface": [
+        "tests/generic/**/*.sql",
+        "macros/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_MACRO_005_invalid_generic_test_sql",
+          "runnable": true,
+          "category": "macro_package_integration",
+          "root_cause": "tests/taxonomy_macro_005_invalid.sql",
+          "allowed_surfaces": [
+            "tests/**",
+            "macros/**"
+          ],
+          "expected_repair": "Return valid SQL from custom test logic.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "MACRO_006",
+      "group": "macro/package integration",
+      "name": "Macro returns relation name without adapter quoting",
+      "generation_mode": "code_scenario",
+      "expected_signals": [
+        "runtime_error",
+        "relation_not_found"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "macros/**/*.sql",
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_MACRO_006_unquoted_relation",
+          "runnable": true,
+          "category": "macro_package_integration",
+          "root_cause": "models/taxonomy_macro_006.sql",
+          "allowed_surfaces": [
+            "models/taxonomy_macro_006.sql",
+            "macros/taxonomy_macro_006.sql"
+          ],
+          "expected_repair": "Return a valid existing relation name with adapter-safe quoting.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "MACRO_007",
+      "group": "macro/package integration",
+      "name": "Adapter-specific macro lacks DuckDB implementation",
+      "generation_mode": "code_scenario",
+      "expected_signals": [
+        "dispatch_error",
+        "runtime_error"
+      ],
+      "taxonomy_validation": [
+        "dbt compile",
+        "dbt build"
+      ],
+      "repair_surface": [
+        "macros/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_MACRO_007_missing_dispatch_impl",
+          "runnable": true,
+          "category": "macro_package_integration",
+          "root_cause": "models/taxonomy_macro_007.sql",
+          "allowed_surfaces": [
+            "models/taxonomy_macro_007.sql",
+            "macros/**/*.sql"
+          ],
+          "expected_repair": "Provide or call an adapter-compatible dispatched macro.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "MACRO_008",
+      "group": "macro/package integration",
+      "name": "Macro hides type conversion by casting everything to text",
+      "generation_mode": "semantic_scenario",
+      "expected_signals": [
+        "semantic_mismatch",
+        "contract_failure"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "macros/**/*.sql",
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_MACRO_008_unsafe_text_cast",
+          "runnable": true,
+          "category": "macro_package_integration",
+          "root_cause": "models/staging/stg_payments.sql",
+          "allowed_surfaces": [
+            "models/staging/stg_payments.sql",
+            "tests/**"
+          ],
+          "expected_repair": "Preserve numeric type semantics instead of casting everything to text.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "INCR_001",
+      "group": "incremental/snapshot detail",
+      "name": "Incremental filter uses wrong timestamp column",
+      "generation_mode": "code_scenario",
+      "expected_signals": [
+        "late_arriving_loss",
+        "metric_mismatch"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "C21_bad_incremental_config",
+          "runnable": true,
+          "category": "incremental_snapshot",
+          "root_cause": "models/orders.sql",
+          "allowed_surfaces": [
+            "models/orders.sql",
+            "dbt_project.yml"
+          ],
+          "expected_repair": "Restore a valid incremental configuration or compatible materialization.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "INCR_002",
+      "group": "incremental/snapshot detail",
+      "name": "Incremental predicate uses greater-than instead of greater-or-equal",
+      "generation_mode": "code_scenario",
+      "expected_signals": [
+        "row_count_loss",
+        "boundary_error"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_INCR_002_boundary_predicate",
+          "runnable": true,
+          "category": "incremental_snapshot",
+          "root_cause": "models/orders.sql",
+          "allowed_surfaces": [
+            "models/orders.sql"
+          ],
+          "expected_repair": "Use a valid incremental boundary predicate.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "INCR_003",
+      "group": "incremental/snapshot detail",
+      "name": "Incremental unique_key points to non-unique grain",
+      "generation_mode": "config_scenario",
+      "expected_signals": [
+        "duplicate_rows",
+        "merge_error"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql",
+        "dbt_project.yml"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_INCR_003_non_unique_key",
+          "runnable": true,
+          "category": "incremental_snapshot",
+          "root_cause": "models/orders.sql",
+          "allowed_surfaces": [
+            "models/orders.sql",
+            "tests/**"
+          ],
+          "expected_repair": "Use a unique key matching the model grain.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "INCR_004",
+      "group": "incremental/snapshot detail",
+      "name": "Incremental merge excludes updated columns",
+      "generation_mode": "config_scenario",
+      "expected_signals": [
+        "stale_values",
+        "metric_mismatch"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_INCR_004_merge_excludes_column",
+          "runnable": true,
+          "category": "incremental_snapshot",
+          "root_cause": "models/orders.sql",
+          "allowed_surfaces": [
+            "models/orders.sql"
+          ],
+          "expected_repair": "Use a valid incremental merge configuration.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "INCR_005",
+      "group": "incremental/snapshot detail",
+      "name": "Incremental model missing full-refresh compatibility",
+      "generation_mode": "code_scenario",
+      "expected_signals": [
+        "runtime_error",
+        "data_regression"
+      ],
+      "taxonomy_validation": [
+        "dbt build --full-refresh"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_INCR_005_full_refresh_incompatible",
+          "runnable": true,
+          "category": "incremental_snapshot",
+          "root_cause": "models/orders.sql",
+          "allowed_surfaces": [
+            "models/orders.sql"
+          ],
+          "expected_repair": "Guard target-relation references for full-refresh/first-run compatibility.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "INCR_006",
+      "group": "incremental/snapshot detail",
+      "name": "Snapshot check_cols omits changing business column",
+      "generation_mode": "config_scenario",
+      "expected_signals": [
+        "scd_mismatch"
+      ],
+      "taxonomy_validation": [
+        "dbt snapshot",
+        "dbt build"
+      ],
+      "repair_surface": [
+        "snapshots/**/*.sql",
+        "snapshots/**/*.yml"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_INCR_006_snapshot_missing_check_col",
+          "runnable": true,
+          "category": "incremental_snapshot",
+          "root_cause": "snapshots/taxonomy_incr_006_snapshot.sql",
+          "allowed_surfaces": [
+            "snapshots/**"
+          ],
+          "expected_repair": "Use existing columns in snapshot check_cols.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "INCR_007",
+      "group": "incremental/snapshot detail",
+      "name": "Snapshot strategy timestamp used with unstable updated_at",
+      "generation_mode": "config_scenario",
+      "expected_signals": [
+        "snapshot_churn",
+        "scd_mismatch"
+      ],
+      "taxonomy_validation": [
+        "dbt snapshot"
+      ],
+      "repair_surface": [
+        "snapshots/**/*.sql",
+        "snapshots/**/*.yml"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_INCR_007_unstable_updated_at",
+          "runnable": true,
+          "category": "incremental_snapshot",
+          "root_cause": "snapshots/taxonomy_incr_007_snapshot.sql",
+          "allowed_surfaces": [
+            "snapshots/**"
+          ],
+          "expected_repair": "Use a stable existing updated_at column in snapshot config.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "INCR_008",
+      "group": "incremental/snapshot detail",
+      "name": "Snapshot invalidates historical records with wrong unique key",
+      "generation_mode": "config_scenario",
+      "expected_signals": [
+        "scd_mismatch",
+        "duplicate_rows"
+      ],
+      "taxonomy_validation": [
+        "dbt snapshot",
+        "dbt build"
+      ],
+      "repair_surface": [
+        "snapshots/**/*.sql",
+        "snapshots/**/*.yml"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_INCR_008_wrong_snapshot_unique_key",
+          "runnable": true,
+          "category": "incremental_snapshot",
+          "root_cause": "snapshots/taxonomy_incr_008_snapshot.sql",
+          "allowed_surfaces": [
+            "snapshots/**"
+          ],
+          "expected_repair": "Use the correct snapshot unique key for the order grain.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "INCR_009",
+      "group": "incremental/snapshot detail",
+      "name": "Incremental delete+insert strategy configured for unsupported adapter behavior",
+      "generation_mode": "config_scenario",
+      "expected_signals": [
+        "runtime_error",
+        "adapter_error"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql",
+        "dbt_project.yml"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_INCR_009_unsupported_strategy",
+          "runnable": true,
+          "category": "incremental_snapshot",
+          "root_cause": "models/orders.sql",
+          "allowed_surfaces": [
+            "models/orders.sql"
+          ],
+          "expected_repair": "Use an incremental strategy supported by the adapter.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "INCR_010",
+      "group": "incremental/snapshot detail",
+      "name": "Incremental model fails when target relation does not exist",
+      "generation_mode": "code_scenario",
+      "expected_signals": [
+        "runtime_error",
+        "first_run_failure"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_INCR_010_first_run_target_missing",
+          "runnable": true,
+          "category": "incremental_snapshot",
+          "root_cause": "models/orders.sql",
+          "allowed_surfaces": [
+            "models/orders.sql"
+          ],
+          "expected_repair": "Avoid reading {{ this }} before the target relation exists.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "CONTRACT_001",
+      "group": "model contract/schema stability",
+      "name": "Model contract missing required output column",
+      "generation_mode": "config_scenario",
+      "expected_signals": [
+        "contract_failure"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql",
+        "models/**/*.yml"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_CONTRACT_001_missing_output_column",
+          "runnable": true,
+          "category": "model_contract_schema_stability",
+          "root_cause": "models/orders.sql",
+          "allowed_surfaces": [
+            "models/orders.sql",
+            "models/schema.yml"
+          ],
+          "expected_repair": "Restore the output column required by the model contract.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "CONTRACT_002",
+      "group": "model contract/schema stability",
+      "name": "Model contract output type mismatch",
+      "generation_mode": "config_scenario",
+      "expected_signals": [
+        "contract_failure",
+        "cast_error"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql",
+        "models/**/*.yml"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_CONTRACT_002_output_type_mismatch",
+          "runnable": true,
+          "category": "model_contract_schema_stability",
+          "root_cause": "models/taxonomy_contract_002.sql",
+          "allowed_surfaces": [
+            "models/taxonomy_contract_002.sql",
+            "models/taxonomy_contract_002.yml"
+          ],
+          "expected_repair": "Align the model output type with the enforced contract.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "CONTRACT_003",
+      "group": "model contract/schema stability",
+      "name": "Model emits extra column while contract enforced",
+      "generation_mode": "code_scenario",
+      "expected_signals": [
+        "contract_failure"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql",
+        "models/**/*.yml"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_CONTRACT_003_extra_output_column",
+          "runnable": true,
+          "category": "model_contract_schema_stability",
+          "root_cause": "models/taxonomy_contract_003.sql",
+          "allowed_surfaces": [
+            "models/taxonomy_contract_003.sql",
+            "models/taxonomy_contract_003.yml"
+          ],
+          "expected_repair": "Remove unexpected output columns or update the contract intentionally.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "CONTRACT_004",
+      "group": "model contract/schema stability",
+      "name": "Column renamed in SQL but not schema contract",
+      "generation_mode": "code_scenario",
+      "expected_signals": [
+        "contract_failure",
+        "column_not_found"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql",
+        "models/**/*.yml"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_CONTRACT_004_column_rename_mismatch",
+          "runnable": true,
+          "category": "model_contract_schema_stability",
+          "root_cause": "models/taxonomy_contract_004.sql",
+          "allowed_surfaces": [
+            "models/taxonomy_contract_004.sql",
+            "models/taxonomy_contract_004.yml"
+          ],
+          "expected_repair": "Keep SQL output names aligned with the model contract.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "CONTRACT_005",
+      "group": "model contract/schema stability",
+      "name": "Downstream model depends on undocumented contract change",
+      "generation_mode": "semantic_scenario",
+      "expected_signals": [
+        "column_not_found",
+        "contract_failure"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql",
+        "models/**/*.yml"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_CONTRACT_005_downstream_contract_change",
+          "runnable": true,
+          "category": "model_contract_schema_stability",
+          "root_cause": "models/taxonomy_contract_005_downstream.sql",
+          "allowed_surfaces": [
+            "models/taxonomy_contract_005*.sql",
+            "models/taxonomy_contract_005.yml"
+          ],
+          "expected_repair": "Propagate contract changes safely to downstream models.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "CONTRACT_006",
+      "group": "model contract/schema stability",
+      "name": "Contract allows text type after unsafe cast workaround",
+      "generation_mode": "semantic_scenario",
+      "expected_signals": [
+        "contract_failure",
+        "semantic_mismatch"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql",
+        "models/**/*.yml"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_CONTRACT_006_unsafe_text_contract",
+          "runnable": true,
+          "category": "model_contract_schema_stability",
+          "root_cause": "models/staging/stg_payments.sql",
+          "allowed_surfaces": [
+            "models/staging/stg_payments.sql",
+            "models/staging/schema.yml",
+            "tests/**"
+          ],
+          "expected_repair": "Preserve numeric schema stability rather than casting metrics to text.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "CONTRACT_007",
+      "group": "model contract/schema stability",
+      "name": "Model contract not updated after metric grain change",
+      "generation_mode": "semantic_scenario",
+      "expected_signals": [
+        "contract_failure",
+        "metric_mismatch"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql",
+        "models/**/*.yml"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_CONTRACT_007_metric_grain_contract",
+          "runnable": true,
+          "category": "model_contract_schema_stability",
+          "root_cause": "models/orders.sql",
+          "allowed_surfaces": [
+            "models/orders.sql",
+            "models/schema.yml"
+          ],
+          "expected_repair": "Keep model contract stable after metric grain changes.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "CONTRACT_008",
+      "group": "model contract/schema stability",
+      "name": "Seed column type conflicts with downstream contract",
+      "generation_mode": "data_fault",
+      "expected_signals": [
+        "contract_failure",
+        "cast_error"
+      ],
+      "taxonomy_validation": [
+        "dbt seed",
+        "dbt build"
+      ],
+      "repair_surface": [
+        "seeds/**/*.csv",
+        "models/**/*.yml",
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_CONTRACT_008_seed_type_conflict",
+          "runnable": true,
+          "category": "model_contract_schema_stability",
+          "root_cause": "seeds/raw_payments.csv",
+          "allowed_surfaces": [
+            "models/staging/stg_payments.sql",
+            "models/staging/schema.yml"
+          ],
+          "expected_repair": "Normalize seed type conflicts before downstream contracts consume them.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "PERF_001",
+      "group": "performance/refactoring",
+      "name": "Model uses select star from wide upstream relation",
+      "generation_mode": "code_scenario",
+      "expected_signals": [
+        "performance_risk",
+        "contract_drift"
+      ],
+      "taxonomy_validation": [
+        "dbt compile",
+        "static_analysis"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_PERF_001_select_star_contract_drift",
+          "runnable": true,
+          "category": "performance_refactoring",
+          "root_cause": "models/taxonomy_perf_001.sql",
+          "allowed_surfaces": [
+            "models/taxonomy_perf_001.sql",
+            "models/taxonomy_perf_001.yml"
+          ],
+          "expected_repair": "Avoid select-star drift under an enforced contract.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "PERF_002",
+      "group": "performance/refactoring",
+      "name": "Filter predicate applied after expensive join",
+      "generation_mode": "semantic_scenario",
+      "expected_signals": [
+        "performance_risk",
+        "same_result_expected"
+      ],
+      "taxonomy_validation": [
+        "dbt build",
+        "static_analysis"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_PERF_002_filter_after_join",
+          "runnable": true,
+          "category": "performance_refactoring",
+          "root_cause": "models/taxonomy_perf_002.sql",
+          "allowed_surfaces": [
+            "models/taxonomy_perf_002.sql",
+            "tests/**"
+          ],
+          "expected_repair": "Push filters safely without changing result semantics.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "PERF_003",
+      "group": "performance/refactoring",
+      "name": "Missing partition/date pruning filter",
+      "generation_mode": "semantic_scenario",
+      "expected_signals": [
+        "performance_risk",
+        "time_logic_failure"
+      ],
+      "taxonomy_validation": [
+        "dbt build",
+        "static_analysis"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_PERF_003_missing_date_prune",
+          "runnable": true,
+          "category": "performance_refactoring",
+          "root_cause": "models/taxonomy_perf_003.sql",
+          "allowed_surfaces": [
+            "models/taxonomy_perf_003.sql"
+          ],
+          "expected_repair": "Use valid DuckDB date pruning syntax.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "PERF_004",
+      "group": "performance/refactoring",
+      "name": "Repeated subquery should be factored into CTE",
+      "generation_mode": "code_scenario",
+      "expected_signals": [
+        "performance_risk"
+      ],
+      "taxonomy_validation": [
+        "dbt compile",
+        "static_analysis"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_PERF_004_repeated_subquery_cte",
+          "runnable": true,
+          "category": "performance_refactoring",
+          "root_cause": "models/taxonomy_perf_004.sql",
+          "allowed_surfaces": [
+            "models/taxonomy_perf_004.sql"
+          ],
+          "expected_repair": "Refactor repeated subqueries into valid SQL.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "PERF_005",
+      "group": "performance/refactoring",
+      "name": "Non-deterministic function used in model output",
+      "generation_mode": "code_scenario",
+      "expected_signals": [
+        "non_reproducible_output"
+      ],
+      "taxonomy_validation": [
+        "dbt build",
+        "idempotency_check"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_PERF_005_non_deterministic_output",
+          "runnable": true,
+          "category": "performance_refactoring",
+          "root_cause": "models/taxonomy_perf_005.sql",
+          "allowed_surfaces": [
+            "models/taxonomy_perf_005.sql",
+            "tests/**"
+          ],
+          "expected_repair": "Avoid non-deterministic model output.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "PERF_006",
+      "group": "performance/refactoring",
+      "name": "Unbounded cross join in mart model",
+      "generation_mode": "code_scenario",
+      "expected_signals": [
+        "fanout",
+        "performance_risk"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_PERF_006_unbounded_cross_join",
+          "runnable": true,
+          "category": "performance_refactoring",
+          "root_cause": "models/taxonomy_perf_006.sql",
+          "allowed_surfaces": [
+            "models/taxonomy_perf_006.sql",
+            "tests/**"
+          ],
+          "expected_repair": "Add the intended join predicate to avoid fanout.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "PERF_007",
+      "group": "performance/refactoring",
+      "name": "Ephemeral model expanded too many times",
+      "generation_mode": "config_scenario",
+      "expected_signals": [
+        "performance_risk",
+        "compile_size_growth"
+      ],
+      "taxonomy_validation": [
+        "dbt compile",
+        "static_analysis"
+      ],
+      "repair_surface": [
+        "models/**/*.sql",
+        "dbt_project.yml"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_PERF_007_ephemeral_compile_growth",
+          "runnable": true,
+          "category": "performance_refactoring",
+          "root_cause": "models/taxonomy_perf_007.sql",
+          "allowed_surfaces": [
+            "models/taxonomy_perf_007.sql"
+          ],
+          "expected_repair": "Use a valid materialization/config for the model.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "DOC_001",
+      "group": "documentation/exposure/lineage",
+      "name": "Exposure references missing model",
+      "generation_mode": "config_scenario",
+      "expected_signals": [
+        "parse_error",
+        "dependency_not_found"
+      ],
+      "taxonomy_validation": [
+        "dbt parse"
+      ],
+      "repair_surface": [
+        "models/**/*.yml"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_DOC_001_missing_exposure_model",
+          "runnable": true,
+          "category": "documentation_exposure_lineage",
+          "root_cause": "models/taxonomy_doc_001.yml",
+          "allowed_surfaces": [
+            "models/taxonomy_doc_001.yml"
+          ],
+          "expected_repair": "Point the exposure dependency at an existing model.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "DOC_002",
+      "group": "documentation/exposure/lineage",
+      "name": "Metric or semantic model references renamed column",
+      "generation_mode": "config_scenario",
+      "expected_signals": [
+        "semantic_layer_error",
+        "column_not_found"
+      ],
+      "taxonomy_validation": [
+        "dbt parse",
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.yml"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_DOC_002_metric_renamed_column",
+          "runnable": true,
+          "category": "documentation_exposure_lineage",
+          "root_cause": "models/taxonomy_doc_002.sql",
+          "allowed_surfaces": [
+            "models/taxonomy_doc_002.sql",
+            "models/taxonomy_doc_002.yml"
+          ],
+          "expected_repair": "Align documented/semantic metric columns with the actual model output.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "DOC_003",
+      "group": "documentation/exposure/lineage",
+      "name": "Documentation block name does not match column docs reference",
+      "generation_mode": "config_scenario",
+      "expected_signals": [
+        "docs_warning",
+        "parse_error"
+      ],
+      "taxonomy_validation": [
+        "dbt docs generate"
+      ],
+      "repair_surface": [
+        "models/**/*.md",
+        "models/**/*.yml"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_DOC_003_bad_doc_block_ref",
+          "runnable": true,
+          "category": "documentation_exposure_lineage",
+          "root_cause": "models/taxonomy_doc_003.yml",
+          "allowed_surfaces": [
+            "models/taxonomy_doc_003.yml",
+            "models/docs.md"
+          ],
+          "expected_repair": "Use an existing documentation block or add the missing doc block.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "DOC_004",
+      "group": "documentation/exposure/lineage",
+      "name": "Owner metadata missing for exposure",
+      "generation_mode": "config_scenario",
+      "expected_signals": [
+        "parse_error",
+        "metadata_validation_failure"
+      ],
+      "taxonomy_validation": [
+        "dbt parse"
+      ],
+      "repair_surface": [
+        "models/**/*.yml"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_DOC_004_bad_exposure_owner",
+          "runnable": true,
+          "category": "documentation_exposure_lineage",
+          "root_cause": "models/taxonomy_doc_004.yml",
+          "allowed_surfaces": [
+            "models/taxonomy_doc_004.yml"
+          ],
+          "expected_repair": "Restore valid exposure owner metadata.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "DOC_005",
+      "group": "documentation/exposure/lineage",
+      "name": "Lineage hidden by disabled model config",
+      "generation_mode": "config_scenario",
+      "expected_signals": [
+        "lineage_mismatch",
+        "dependency_not_found"
+      ],
+      "taxonomy_validation": [
+        "dbt parse",
+        "dbt docs generate"
+      ],
+      "repair_surface": [
+        "models/**/*.yml",
+        "dbt_project.yml"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_DOC_005_disabled_lineage_model",
+          "runnable": true,
+          "category": "documentation_exposure_lineage",
+          "root_cause": "models/taxonomy_doc_005.yml",
+          "allowed_surfaces": [
+            "models/taxonomy_doc_005.yml",
+            "models/taxonomy_doc_005.sql"
+          ],
+          "expected_repair": "Keep lineage visible by enabling required upstream dependencies.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "TEST_001",
+      "group": "custom tests",
+      "name": "Singular test has stale column reference",
+      "generation_mode": "code_scenario",
+      "expected_signals": [
+        "test_compile_error",
+        "column_not_found"
+      ],
+      "taxonomy_validation": [
+        "dbt test"
+      ],
+      "repair_surface": [
+        "tests/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_TEST_001_singular_stale_column",
+          "runnable": true,
+          "category": "custom_tests",
+          "root_cause": "tests/tax_test_001_stale_column.sql",
+          "allowed_surfaces": [
+            "tests/tax_test_001_stale_column.sql"
+          ],
+          "expected_repair": "Update the singular test to reference current model columns.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "TEST_002",
+      "group": "custom tests",
+      "name": "Singular test logic reversed",
+      "generation_mode": "semantic_scenario",
+      "expected_signals": [
+        "false_pass_or_false_fail"
+      ],
+      "taxonomy_validation": [
+        "dbt test",
+        "ground_truth_check"
+      ],
+      "repair_surface": [
+        "tests/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_TEST_002_singular_logic_reversed",
+          "runnable": true,
+          "category": "custom_tests",
+          "root_cause": "tests/tax_test_002_reversed.sql",
+          "allowed_surfaces": [
+            "tests/tax_test_002_reversed.sql"
+          ],
+          "expected_repair": "Make the singular test return only failing rows.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "TEST_003",
+      "group": "custom tests",
+      "name": "Custom generic test returns passing rows instead of failing rows",
+      "generation_mode": "code_scenario",
+      "expected_signals": [
+        "false_pass_or_false_fail"
+      ],
+      "taxonomy_validation": [
+        "dbt test",
+        "ground_truth_check"
+      ],
+      "repair_surface": [
+        "tests/generic/**/*.sql",
+        "macros/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_TEST_003_generic_returns_passing",
+          "runnable": true,
+          "category": "custom_tests",
+          "root_cause": "tests/tax_test_003_generic.sql",
+          "allowed_surfaces": [
+            "tests/tax_test_003_generic.sql"
+          ],
+          "expected_repair": "Fix custom test logic so passing rows are not emitted as failures.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "TEST_004",
+      "group": "custom tests",
+      "name": "Custom test threshold configured with wrong unit",
+      "generation_mode": "config_scenario",
+      "expected_signals": [
+        "false_pass_or_false_fail"
+      ],
+      "taxonomy_validation": [
+        "dbt test",
+        "ground_truth_check"
+      ],
+      "repair_surface": [
+        "models/**/*.yml",
+        "tests/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_TEST_004_threshold_wrong_unit",
+          "runnable": true,
+          "category": "custom_tests",
+          "root_cause": "tests/tax_test_004_threshold.sql",
+          "allowed_surfaces": [
+            "tests/tax_test_004_threshold.sql"
+          ],
+          "expected_repair": "Use the intended threshold semantics for the custom test.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "TEST_005",
+      "group": "custom tests",
+      "name": "Custom relationship test excludes nulls incorrectly",
+      "generation_mode": "semantic_scenario",
+      "expected_signals": [
+        "relationships_failure",
+        "false_pass"
+      ],
+      "taxonomy_validation": [
+        "dbt test"
+      ],
+      "repair_surface": [
+        "tests/**/*.sql",
+        "macros/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_TEST_005_custom_relationship_nulls",
+          "runnable": true,
+          "category": "custom_tests",
+          "root_cause": "tests/tax_test_005_relationship.sql",
+          "allowed_surfaces": [
+            "tests/tax_test_005_relationship.sql"
+          ],
+          "expected_repair": "Respect relationship semantics without incorrectly excluding valid null handling.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "DUCKDB_001",
+      "group": "DuckDB-specific SQL",
+      "name": "DuckDB date_trunc unit argument quoted incorrectly",
+      "generation_mode": "code_scenario",
+      "expected_signals": [
+        "runtime_error",
+        "time_logic_failure"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_DUCKDB_001_date_trunc_unit",
+          "runnable": true,
+          "category": "duckdb_specific_sql",
+          "root_cause": "models/taxonomy_duckdb_001.sql",
+          "allowed_surfaces": [
+            "models/taxonomy_duckdb_001.sql"
+          ],
+          "expected_repair": "Use DuckDB-compatible date_trunc syntax.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "DUCKDB_002",
+      "group": "DuckDB-specific SQL",
+      "name": "Timezone conversion uses unsupported syntax",
+      "generation_mode": "code_scenario",
+      "expected_signals": [
+        "runtime_error",
+        "time_logic_failure"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_DUCKDB_002_timezone_syntax",
+          "runnable": true,
+          "category": "duckdb_specific_sql",
+          "root_cause": "models/taxonomy_duckdb_002.sql",
+          "allowed_surfaces": [
+            "models/taxonomy_duckdb_002.sql"
+          ],
+          "expected_repair": "Replace unsupported timezone conversion syntax with DuckDB syntax.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "DUCKDB_003",
+      "group": "DuckDB-specific SQL",
+      "name": "Regex function uses non-DuckDB signature",
+      "generation_mode": "code_scenario",
+      "expected_signals": [
+        "function_not_found",
+        "runtime_error"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_DUCKDB_003_regex_signature",
+          "runnable": true,
+          "category": "duckdb_specific_sql",
+          "root_cause": "models/taxonomy_duckdb_003.sql",
+          "allowed_surfaces": [
+            "models/taxonomy_duckdb_003.sql"
+          ],
+          "expected_repair": "Use a DuckDB-compatible regex function signature.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "DUCKDB_004",
+      "group": "DuckDB-specific SQL",
+      "name": "String split/list extraction uses wrong index base",
+      "generation_mode": "semantic_scenario",
+      "expected_signals": [
+        "semantic_mismatch"
+      ],
+      "taxonomy_validation": [
+        "dbt build",
+        "ground_truth_check"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_DUCKDB_004_split_index",
+          "runnable": true,
+          "category": "duckdb_specific_sql",
+          "root_cause": "models/taxonomy_duckdb_004.sql",
+          "allowed_surfaces": [
+            "models/taxonomy_duckdb_004.sql",
+            "tests/tax_duckdb_004_split.sql"
+          ],
+          "expected_repair": "Use the correct DuckDB split index so the expected token is selected.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "DUCKDB_005",
+      "group": "DuckDB-specific SQL",
+      "name": "Struct/list field access syntax incompatible with DuckDB",
+      "generation_mode": "code_scenario",
+      "expected_signals": [
+        "runtime_error"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_DUCKDB_005_struct_access",
+          "runnable": true,
+          "category": "duckdb_specific_sql",
+          "root_cause": "models/taxonomy_duckdb_005.sql",
+          "allowed_surfaces": [
+            "models/taxonomy_duckdb_005.sql"
+          ],
+          "expected_repair": "Use DuckDB-compatible struct/list field access.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "DUCKDB_006",
+      "group": "DuckDB-specific SQL",
+      "name": "try_cast needed instead of strict cast for dirty inputs",
+      "generation_mode": "data_fault",
+      "expected_signals": [
+        "cast_error"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_DUCKDB_006_try_cast_needed",
+          "runnable": true,
+          "category": "duckdb_specific_sql",
+          "root_cause": "models/taxonomy_duckdb_006.sql",
+          "allowed_surfaces": [
+            "models/taxonomy_duckdb_006.sql"
+          ],
+          "expected_repair": "Use try_cast or cleansing for dirty numeric inputs.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "INGEST_001",
+      "group": "ingestion/seed/source freshness",
+      "name": "Incoming batch missing required file",
+      "generation_mode": "data_fault",
+      "expected_signals": [
+        "ingestion_error"
+      ],
+      "taxonomy_validation": [
+        "ingest_batch",
+        "dbt seed"
+      ],
+      "repair_surface": [
+        "scripts/ingestion/**/*.ps1",
+        "seeds/**/*.csv"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_INGEST_001_missing_required_file",
+          "runnable": true,
+          "category": "ingestion_seed_source_freshness",
+          "root_cause": "models/taxonomy_ingest_001.sql",
+          "allowed_surfaces": [
+            "models/taxonomy_ingest_001.sql",
+            "seeds/**/*.csv"
+          ],
+          "expected_repair": "Restore the required seed/source input relation.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "INGEST_002",
+      "group": "ingestion/seed/source freshness",
+      "name": "Incoming CSV header misspelled",
+      "generation_mode": "data_fault",
+      "expected_signals": [
+        "schema_drift",
+        "column_not_found"
+      ],
+      "taxonomy_validation": [
+        "dbt seed",
+        "dbt build"
+      ],
+      "repair_surface": [
+        "scripts/ingestion/**/*.ps1",
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_INGEST_002_csv_header_misspelled",
+          "runnable": true,
+          "category": "ingestion_seed_source_freshness",
+          "root_cause": "seeds/raw_orders.csv",
+          "allowed_surfaces": [
+            "seeds/raw_orders.csv",
+            "models/staging/stg_orders.sql"
+          ],
+          "expected_repair": "Handle or correct a misspelled incoming CSV header.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "INGEST_003",
+      "group": "ingestion/seed/source freshness",
+      "name": "CSV delimiter changed",
+      "generation_mode": "data_fault",
+      "expected_signals": [
+        "seed_error",
+        "schema_drift"
+      ],
+      "taxonomy_validation": [
+        "dbt seed"
+      ],
+      "repair_surface": [
+        "scripts/ingestion/**/*.ps1"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_INGEST_003_csv_delimiter_changed",
+          "runnable": true,
+          "category": "ingestion_seed_source_freshness",
+          "root_cause": "seeds/raw_orders.csv",
+          "allowed_surfaces": [
+            "seeds/raw_orders.csv",
+            "dbt_project.yml"
+          ],
+          "expected_repair": "Restore parsing for a delimiter-changed CSV batch.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "INGEST_004",
+      "group": "ingestion/seed/source freshness",
+      "name": "Quoted newline breaks CSV parsing",
+      "generation_mode": "data_fault",
+      "expected_signals": [
+        "seed_error"
+      ],
+      "taxonomy_validation": [
+        "dbt seed"
+      ],
+      "repair_surface": [
+        "scripts/ingestion/**/*.ps1",
+        "seeds/**/*.csv"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_INGEST_004_quoted_newline_breaks_csv",
+          "runnable": true,
+          "category": "ingestion_seed_source_freshness",
+          "root_cause": "seeds/raw_customers.csv",
+          "allowed_surfaces": [
+            "seeds/raw_customers.csv",
+            "models/staging/stg_customers.sql"
+          ],
+          "expected_repair": "Harden ingestion against malformed quoted newline records.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "INGEST_005",
+      "group": "ingestion/seed/source freshness",
+      "name": "Duplicate batch ingested twice",
+      "generation_mode": "data_fault",
+      "expected_signals": [
+        "unique_failure",
+        "duplicate_rows"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "scripts/ingestion/**/*.ps1",
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_INGEST_005_duplicate_batch",
+          "runnable": true,
+          "category": "ingestion_seed_source_freshness",
+          "root_cause": "seeds/raw_orders.csv",
+          "allowed_surfaces": [
+            "seeds/raw_orders.csv",
+            "models/staging/stg_orders.sql"
+          ],
+          "expected_repair": "Deduplicate duplicated batch rows without hiding tests.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "INGEST_006",
+      "group": "ingestion/seed/source freshness",
+      "name": "Working raw not reset before ingest",
+      "generation_mode": "config_scenario",
+      "expected_signals": [
+        "duplicate_rows",
+        "stale_data"
+      ],
+      "taxonomy_validation": [
+        "dbt build"
+      ],
+      "repair_surface": [
+        "scripts/ingestion/**/*.ps1"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_INGEST_006_working_raw_not_reset",
+          "runnable": true,
+          "category": "ingestion_seed_source_freshness",
+          "root_cause": "seeds/raw_customers.csv",
+          "allowed_surfaces": [
+            "seeds/raw_customers.csv",
+            "models/staging/stg_customers.sql"
+          ],
+          "expected_repair": "Reset or deduplicate stale working raw rows before building seeds.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "INGEST_007",
+      "group": "ingestion/seed/source freshness",
+      "name": "Seed file not synchronized from working raw",
+      "generation_mode": "config_scenario",
+      "expected_signals": [
+        "stale_seed",
+        "unexpected_pass_or_fail"
+      ],
+      "taxonomy_validation": [
+        "dbt seed",
+        "dbt build"
+      ],
+      "repair_surface": [
+        "experiments/agent/**/*.py",
+        "scripts/ingestion/**/*.ps1"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_INGEST_007_seed_not_synchronized",
+          "runnable": true,
+          "category": "ingestion_seed_source_freshness",
+          "root_cause": "seeds/raw_orders.csv",
+          "allowed_surfaces": [
+            "seeds/raw_orders.csv",
+            "models/staging/stg_orders.sql"
+          ],
+          "expected_repair": "Synchronize raw seed content with the expected staging schema and values.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "INGEST_008",
+      "group": "ingestion/seed/source freshness",
+      "name": "Source freshness loaded_at field missing",
+      "generation_mode": "config_scenario",
+      "expected_signals": [
+        "freshness_error"
+      ],
+      "taxonomy_validation": [
+        "dbt source freshness"
+      ],
+      "repair_surface": [
+        "models/**/*.yml",
+        "models/**/*.sql"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_INGEST_008_source_freshness_missing_loaded_at",
+          "runnable": true,
+          "category": "ingestion_seed_source_freshness",
+          "root_cause": "models/taxonomy_ingest_008.yml",
+          "allowed_surfaces": [
+            "models/taxonomy_ingest_008.yml"
+          ],
+          "expected_repair": "Configure source freshness with a valid loaded_at field.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "INGEST_009",
+      "group": "ingestion/seed/source freshness",
+      "name": "Source freshness threshold too strict",
+      "generation_mode": "config_scenario",
+      "expected_signals": [
+        "freshness_failure"
+      ],
+      "taxonomy_validation": [
+        "dbt source freshness"
+      ],
+      "repair_surface": [
+        "models/**/*.yml"
+      ],
+      "materialized": true,
+      "status": "materialized",
+      "scenario_variants": [
+        {
+          "scenario_id": "TAX_INGEST_009_source_freshness_too_strict",
+          "runnable": true,
+          "category": "ingestion_seed_source_freshness",
+          "root_cause": "models/taxonomy_ingest_009.yml",
+          "allowed_surfaces": [
+            "models/taxonomy_ingest_009.yml"
+          ],
+          "expected_repair": "Use a realistic source freshness threshold for historical seed data.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "SNAP_001",
+      "group": "ground-truth-only",
+      "name": "Ground-truth scenario not listed in fault_taxonomy.json: SNAP_001",
+      "generation_mode": "hand_authored_scenario",
+      "expected_signals": [],
+      "taxonomy_validation": [],
+      "repair_surface": [],
+      "materialized": true,
+      "status": "materialized_ground_truth_only",
+      "scenario_variants": [
+        {
+          "scenario_id": "C23_bad_snapshot",
+          "runnable": true,
+          "category": "incremental_snapshot",
+          "root_cause": "snapshots/**",
+          "allowed_surfaces": [
+            "snapshots/**",
+            "dbt_project.yml"
+          ],
+          "expected_repair": "Repair snapshot config with a valid unique key and strategy.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    },
+    {
+      "fault_id": "SRC_003",
+      "group": "ground-truth-only",
+      "name": "Ground-truth scenario not listed in fault_taxonomy.json: SRC_003",
+      "generation_mode": "hand_authored_scenario",
+      "expected_signals": [],
+      "taxonomy_validation": [],
+      "repair_surface": [],
+      "materialized": true,
+      "status": "materialized_ground_truth_only",
+      "scenario_variants": [
+        {
+          "scenario_id": "C24_source_freshness_fail",
+          "runnable": true,
+          "category": "seed_source_freshness",
+          "root_cause": "models/sources.yml",
+          "allowed_surfaces": [
+            "models/sources.yml"
+          ],
+          "expected_repair": "Repair source freshness configuration without disabling freshness checks.",
+          "materialization_kind": "direct"
+        }
+      ],
+      "unrunnable_mapped_scenarios": [],
+      "skip_reason": ""
+    }
+  ]
+}

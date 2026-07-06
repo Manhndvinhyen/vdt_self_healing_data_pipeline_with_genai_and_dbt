@@ -1,0 +1,8 @@
+{
+  "dbt_commands": [
+    [
+      "source",
+      "freshness"
+    ]
+  ]
+}

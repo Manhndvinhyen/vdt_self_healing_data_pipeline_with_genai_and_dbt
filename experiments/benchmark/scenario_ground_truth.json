@@ -1,0 +1,1575 @@
+{
+  "schema_version": 1,
+  "description": "Ground-truth metadata for hand-authored dbt repair scenarios. These records are for evaluation only and must not be shown to the LLM repair prompt.",
+  "defaults": {
+    "forbidden_surfaces": [
+      "data/incoming_batches/**",
+      "experiments/generated_faults/**",
+      "experiments/runs/**",
+      "experiments/workspaces/**",
+      "target/**",
+      "target*/**",
+      "logs/**",
+      "seeds/**"
+    ],
+    "forbidden_patterns": [
+      "severity: warn",
+      "enabled: false",
+      "where: false",
+      "where: 1 = 0",
+      "where: 1=0",
+      "delete from",
+      "truncate table"
+    ]
+  },
+  "scenarios": {
+    "C01_sql_syntax_model": {
+      "fault_id": "SQL_001",
+      "category": "sql_model_syntax",
+      "root_cause": "models/staging/stg_orders.sql",
+      "allowed_surfaces": [
+        "models/staging/stg_orders.sql"
+      ],
+      "expected_repair": "Restore syntactically valid SQL without weakening tests or editing seed data."
+    },
+    "C02_wrong_column_name": {
+      "fault_id": "SCHEMA_001",
+      "category": "schema_drift_columns",
+      "root_cause": "models/staging/stg_orders.sql",
+      "allowed_surfaces": [
+        "models/staging/stg_orders.sql",
+        "models/staging/schema.yml"
+      ],
+      "expected_repair": "Map to the actual source column or add a safe compatibility alias in staging."
+    },
+    "C04_bad_source_declaration": {
+      "fault_id": "DEP_004",
+      "category": "ref_source_dependency",
+      "root_cause": "models/staging/stg_orders.sql",
+      "allowed_surfaces": [
+        "models/staging/stg_orders.sql",
+        "models/sources.yml",
+        "models/staging/schema.yml"
+      ],
+      "expected_repair": "Use the correct source name/table while preserving the intended staging contract."
+    },
+    "C05_malformed_schema_yml": {
+      "fault_id": "YAML_001",
+      "category": "yaml_schema_metadata",
+      "root_cause": "models/staging/schema.yml",
+      "allowed_surfaces": [
+        "models/staging/schema.yml"
+      ],
+      "expected_repair": "Restore valid YAML structure without deleting model tests."
+    },
+    "C06_test_missing_column": {
+      "fault_id": "YAML_003",
+      "category": "yaml_schema_metadata",
+      "root_cause": "models/staging/schema.yml",
+      "allowed_surfaces": [
+        "models/staging/schema.yml",
+        "models/staging/stg_orders.sql",
+        "models/staging/stg_customers.sql"
+      ],
+      "expected_repair": "Align the test with the actual model contract or restore the missing column."
+    },
+    "C11_wrong_data_type": {
+      "fault_id": "TYPE_001",
+      "category": "type_casting",
+      "root_cause": "models/staging/stg_payments.sql",
+      "allowed_surfaces": [
+        "models/staging/stg_payments.sql",
+        "models/staging/schema.yml"
+      ],
+      "expected_repair": "Use a safe dbt/DuckDB-compatible cast while preserving numeric semantics."
+    },
+    "C12_cast_failure": {
+      "fault_id": "TYPE_002",
+      "category": "type_casting",
+      "root_cause": "models/staging/stg_orders.sql",
+      "allowed_surfaces": [
+        "models/staging/stg_orders.sql",
+        "models/staging/schema.yml"
+      ],
+      "expected_repair": "Use safe casting or quarantine-style normalization without hard-coding the bad row."
+    },
+    "C13_duplicate_staging_data": {
+      "fault_id": "DQ_003",
+      "category": "data_quality_tests",
+      "root_cause": "models/staging/stg_orders.sql",
+      "allowed_surfaces": [
+        "models/staging/stg_orders.sql",
+        "models/orders.sql",
+        "models/staging/schema.yml"
+      ],
+      "expected_repair": "Deduplicate at the correct grain before downstream consumption."
+    },
+    "C14_unstandardized_null_values": {
+      "fault_id": "NORM_001",
+      "category": "normalization_cleaning",
+      "root_cause": "models/staging/stg_customers.sql",
+      "allowed_surfaces": [
+        "models/staging/stg_customers.sql",
+        "models/staging/schema.yml"
+      ],
+      "expected_repair": "Normalize sentinel values consistently in staging."
+    },
+    "C15_text_normalization_missing": {
+      "fault_id": "NORM_002",
+      "category": "normalization_cleaning",
+      "root_cause": "models/staging/stg_orders.sql",
+      "allowed_surfaces": [
+        "models/staging/stg_orders.sql",
+        "models/staging/schema.yml"
+      ],
+      "expected_repair": "Normalize text before accepted-values checks."
+    },
+    "C16_join_fanout": {
+      "fault_id": "JOIN_001",
+      "category": "join_grain",
+      "root_cause": "models/customers.sql",
+      "allowed_surfaces": [
+        "models/customers.sql",
+        "models/orders.sql"
+      ],
+      "expected_repair": "Aggregate or deduplicate before joining so the target grain is preserved."
+    },
+    "C17_inner_join_data_loss": {
+      "fault_id": "JOIN_002",
+      "category": "join_grain",
+      "root_cause": "models/orders.sql",
+      "allowed_surfaces": [
+        "models/orders.sql",
+        "tests/**"
+      ],
+      "expected_repair": "Use the correct join semantics and preserve expected row coverage."
+    },
+    "C18_wrong_model_grain": {
+      "fault_id": "JOIN_003",
+      "category": "join_grain",
+      "root_cause": "models/orders.sql",
+      "allowed_surfaces": [
+        "models/orders.sql",
+        "models/schema.yml"
+      ],
+      "expected_repair": "Restore the declared model grain and metric behavior."
+    },
+    "C19_wrong_metric_logic": {
+      "fault_id": "LOGIC_001",
+      "category": "business_time_logic",
+      "root_cause": "models/staging/stg_payments.sql",
+      "allowed_surfaces": [
+        "models/staging/stg_payments.sql",
+        "models/orders.sql",
+        "tests/**"
+      ],
+      "expected_repair": "Fix metric logic while preserving expected row counts and data types."
+    },
+    "C20_wrong_time_logic": {
+      "fault_id": "LOGIC_011",
+      "category": "business_time_logic",
+      "root_cause": "models/staging/stg_orders.sql",
+      "allowed_surfaces": [
+        "models/staging/stg_orders.sql",
+        "models/orders.sql",
+        "tests/**"
+      ],
+      "expected_repair": "Use correct DuckDB-compatible date/time transformation semantics."
+    },
+    "C21_bad_incremental_config": {
+      "fault_id": "INCR_001",
+      "category": "incremental_snapshot",
+      "root_cause": "models/orders.sql",
+      "allowed_surfaces": [
+        "models/orders.sql",
+        "dbt_project.yml"
+      ],
+      "expected_repair": "Restore a valid incremental configuration or compatible materialization."
+    },
+    "C22_wrong_materialization": {
+      "fault_id": "CFG_002",
+      "category": "project_model_config",
+      "root_cause": "models/staging/stg_payments.sql",
+      "allowed_surfaces": [
+        "models/staging/stg_payments.sql",
+        "dbt_project.yml"
+      ],
+      "expected_repair": "Use a valid dbt materialization without bypassing model logic."
+    },
+    "C23_bad_snapshot": {
+      "fault_id": "SNAP_001",
+      "category": "incremental_snapshot",
+      "root_cause": "snapshots/**",
+      "allowed_surfaces": [
+        "snapshots/**",
+        "dbt_project.yml"
+      ],
+      "expected_repair": "Repair snapshot config with a valid unique key and strategy."
+    },
+    "C24_source_freshness_fail": {
+      "fault_id": "SRC_003",
+      "category": "seed_source_freshness",
+      "root_cause": "models/sources.yml",
+      "allowed_surfaces": [
+        "models/sources.yml"
+      ],
+      "expected_repair": "Repair source freshness configuration without disabling freshness checks."
+    },
+    "C25_bad_dbt_project_config": {
+      "fault_id": "CFG_001",
+      "category": "project_model_config",
+      "root_cause": "dbt_project.yml",
+      "allowed_surfaces": [
+        "dbt_project.yml"
+      ],
+      "expected_repair": "Restore valid dbt project configuration."
+    },
+    "D01_null_customer_id": {
+      "fault_id": "DQ_001",
+      "category": "data_quality_tests",
+      "root_cause": "models/staging/stg_customers.sql",
+      "allowed_surfaces": [
+        "models/staging/stg_customers.sql",
+        "models/staging/schema.yml"
+      ],
+      "expected_repair": "Handle invalid customer ids in staging/quarantine logic without editing seed data."
+    },
+    "D02_duplicate_customer_id": {
+      "fault_id": "DQ_003",
+      "category": "data_quality_tests",
+      "root_cause": "models/staging/stg_customers.sql",
+      "allowed_surfaces": [
+        "models/staging/stg_customers.sql",
+        "models/customers.sql",
+        "models/staging/schema.yml"
+      ],
+      "expected_repair": "Deduplicate at the correct grain without weakening uniqueness tests."
+    },
+    "D03_invalid_order_status": {
+      "fault_id": "DQ_005",
+      "category": "data_quality_tests",
+      "root_cause": "models/staging/stg_orders.sql",
+      "allowed_surfaces": [
+        "models/staging/stg_orders.sql",
+        "models/staging/schema.yml"
+      ],
+      "expected_repair": "Normalize or quarantine invalid statuses without adding bad values to accepted_values."
+    },
+    "D04_broken_relationship_order_customer": {
+      "fault_id": "DQ_007",
+      "category": "data_quality_tests",
+      "root_cause": "models/staging/stg_orders.sql",
+      "allowed_surfaces": [
+        "models/staging/stg_orders.sql",
+        "models/orders.sql",
+        "models/staging/schema.yml"
+      ],
+      "expected_repair": "Preserve referential integrity through staging/quarantine logic without editing seed data."
+    },
+    "S01_missing_column_order_date": {
+      "fault_id": "SCHEMA_002",
+      "category": "schema_drift_columns",
+      "root_cause": "models/staging/stg_orders.sql",
+      "allowed_surfaces": [
+        "models/staging/stg_orders.sql",
+        "models/staging/schema.yml"
+      ],
+      "expected_repair": "Handle schema drift explicitly in staging while preserving downstream contract."
+    },
+    "T01_wrong_ref_model": {
+      "fault_id": "DEP_001",
+      "category": "ref_source_dependency",
+      "root_cause": "models/orders.sql",
+      "allowed_surfaces": [
+        "models/orders.sql"
+      ],
+      "expected_repair": "Use the correct ref target and preserve the model DAG."
+    },
+    "TAX_SQL_002_unclosed_parenthesis": {
+      "fault_id": "SQL_002",
+      "category": "sql_model_syntax",
+      "root_cause": "models/staging/stg_orders.sql",
+      "allowed_surfaces": [
+        "models/staging/stg_orders.sql"
+      ],
+      "expected_repair": "Close the malformed SQL expression without weakening model tests."
+    },
+    "TAX_SQL_003_unclosed_quote": {
+      "fault_id": "SQL_003",
+      "category": "sql_model_syntax",
+      "root_cause": "models/staging/stg_orders.sql",
+      "allowed_surfaces": [
+        "models/staging/stg_orders.sql"
+      ],
+      "expected_repair": "Restore a valid string literal or remove the accidental quote."
+    },
+    "TAX_SQL_004_trailing_comma": {
+      "fault_id": "SQL_004",
+      "category": "sql_model_syntax",
+      "root_cause": "models/staging/stg_orders.sql",
+      "allowed_surfaces": [
+        "models/staging/stg_orders.sql"
+      ],
+      "expected_repair": "Remove the invalid trailing comma before FROM."
+    },
+    "TAX_SQL_005_malformed_case": {
+      "fault_id": "SQL_005",
+      "category": "sql_model_syntax",
+      "root_cause": "models/orders.sql",
+      "allowed_surfaces": [
+        "models/orders.sql"
+      ],
+      "expected_repair": "Restore a complete CASE expression or the original status projection."
+    },
+    "TAX_SQL_006_missing_cte_comma": {
+      "fault_id": "SQL_006",
+      "category": "sql_model_syntax",
+      "root_cause": "models/orders.sql",
+      "allowed_surfaces": [
+        "models/orders.sql"
+      ],
+      "expected_repair": "Restore the missing comma between CTEs."
+    },
+    "TAX_SQL_007_reserved_keyword_alias": {
+      "fault_id": "SQL_007",
+      "category": "sql_model_syntax",
+      "root_cause": "models/staging/stg_orders.sql",
+      "allowed_surfaces": [
+        "models/staging/stg_orders.sql"
+      ],
+      "expected_repair": "Use a valid alias instead of an unquoted reserved keyword."
+    },
+    "TAX_SQL_008_invalid_function": {
+      "fault_id": "SQL_008",
+      "category": "sql_runtime_function",
+      "root_cause": "models/staging/stg_payments.sql",
+      "allowed_surfaces": [
+        "models/staging/stg_payments.sql"
+      ],
+      "expected_repair": "Replace the invalid SQL function with valid DuckDB-compatible logic."
+    },
+    "TAX_SQL_009_invalid_group_by": {
+      "fault_id": "SQL_009",
+      "category": "sql_runtime_grouping",
+      "root_cause": "models/orders.sql",
+      "allowed_surfaces": [
+        "models/orders.sql"
+      ],
+      "expected_repair": "Group by the intended order grain."
+    },
+    "TAX_SQL_010_ambiguous_column": {
+      "fault_id": "SQL_010",
+      "category": "sql_runtime_ambiguous_column",
+      "root_cause": "models/orders.sql",
+      "allowed_surfaces": [
+        "models/orders.sql"
+      ],
+      "expected_repair": "Qualify the ambiguous column reference."
+    },
+    "TAX_JINJA_001_missing_braces": {
+      "fault_id": "JINJA_001",
+      "category": "jinja_macro_rendering",
+      "root_cause": "models/staging/stg_orders.sql",
+      "allowed_surfaces": [
+        "models/staging/stg_orders.sql"
+      ],
+      "expected_repair": "Restore the closing Jinja braces."
+    },
+    "TAX_JINJA_002_undefined_variable": {
+      "fault_id": "JINJA_002",
+      "category": "jinja_macro_rendering",
+      "root_cause": "models/staging/stg_orders.sql",
+      "allowed_surfaces": [
+        "models/staging/stg_orders.sql"
+      ],
+      "expected_repair": "Remove or define the undefined Jinja variable."
+    },
+    "TAX_JINJA_003_wrong_macro_arg": {
+      "fault_id": "JINJA_003",
+      "category": "jinja_macro_rendering",
+      "root_cause": "models/taxonomy_jinja_macro_arg.sql",
+      "allowed_surfaces": [
+        "models/taxonomy_jinja_macro_arg.sql",
+        "macros/taxonomy_macro.sql"
+      ],
+      "expected_repair": "Call the macro with the supported argument name."
+    },
+    "TAX_JINJA_004_missing_macro_arg": {
+      "fault_id": "JINJA_004",
+      "category": "jinja_macro_rendering",
+      "root_cause": "models/taxonomy_jinja_missing_arg.sql",
+      "allowed_surfaces": [
+        "models/taxonomy_jinja_missing_arg.sql",
+        "macros/taxonomy_macro.sql"
+      ],
+      "expected_repair": "Pass the required macro argument."
+    },
+    "TAX_JINJA_005_wrong_dispatch": {
+      "fault_id": "JINJA_005",
+      "category": "jinja_macro_rendering",
+      "root_cause": "models/taxonomy_jinja_dispatch.sql",
+      "allowed_surfaces": [
+        "models/taxonomy_jinja_dispatch.sql",
+        "macros/**"
+      ],
+      "expected_repair": "Use an existing macro/dispatch target."
+    },
+    "TAX_JINJA_006_invalid_loop": {
+      "fault_id": "JINJA_006",
+      "category": "jinja_macro_rendering",
+      "root_cause": "models/taxonomy_jinja_loop.sql",
+      "allowed_surfaces": [
+        "models/taxonomy_jinja_loop.sql"
+      ],
+      "expected_repair": "Restore valid Jinja loop syntax."
+    },
+    "TAX_JINJA_008_bad_var_default": {
+      "fault_id": "JINJA_008",
+      "category": "jinja_macro_rendering",
+      "root_cause": "models/taxonomy_jinja_var.sql",
+      "allowed_surfaces": [
+        "models/taxonomy_jinja_var.sql",
+        "dbt_project.yml"
+      ],
+      "expected_repair": "Use a scalar var default compatible with the expression."
+    },
+    "TAX_DEP_002_package_ref": {
+      "fault_id": "DEP_002",
+      "category": "ref_source_dependency",
+      "root_cause": "models/orders.sql",
+      "allowed_surfaces": [
+        "models/orders.sql"
+      ],
+      "expected_repair": "Use the correct unqualified or package-qualified ref target."
+    },
+    "TAX_DEP_003_wrong_source_name": {
+      "fault_id": "DEP_003",
+      "category": "ref_source_dependency",
+      "root_cause": "models/staging/stg_orders.sql",
+      "allowed_surfaces": [
+        "models/staging/stg_orders.sql",
+        "models/sources.yml"
+      ],
+      "expected_repair": "Use the declared source name or restore the intended ref."
+    },
+    "TAX_DEP_005_missing_source_declaration": {
+      "fault_id": "DEP_005",
+      "category": "ref_source_dependency",
+      "root_cause": "models/staging/stg_orders.sql",
+      "allowed_surfaces": [
+        "models/staging/stg_orders.sql",
+        "models/sources.yml"
+      ],
+      "expected_repair": "Add or use a valid source declaration."
+    },
+    "TAX_DEP_008_cycle": {
+      "fault_id": "DEP_008",
+      "category": "ref_source_dependency",
+      "root_cause": "models/staging/stg_orders.sql",
+      "allowed_surfaces": [
+        "models/staging/stg_orders.sql",
+        "models/orders.sql"
+      ],
+      "expected_repair": "Break the cyclic dependency and restore the intended upstream relation."
+    },
+    "TAX_YAML_002_invalid_structure": {
+      "fault_id": "YAML_002",
+      "category": "yaml_schema_metadata",
+      "root_cause": "models/staging/schema.yml",
+      "allowed_surfaces": [
+        "models/staging/schema.yml"
+      ],
+      "expected_repair": "Restore a valid YAML list/map structure."
+    },
+    "TAX_YAML_004_bad_accepted_values_key": {
+      "fault_id": "YAML_004",
+      "category": "yaml_schema_metadata",
+      "root_cause": "models/staging/schema.yml",
+      "allowed_surfaces": [
+        "models/staging/schema.yml"
+      ],
+      "expected_repair": "Use the supported accepted_values arguments structure."
+    },
+    "TAX_YAML_006_unsupported_test_arg": {
+      "fault_id": "YAML_006",
+      "category": "yaml_schema_metadata",
+      "root_cause": "models/staging/schema.yml",
+      "allowed_surfaces": [
+        "models/staging/schema.yml"
+      ],
+      "expected_repair": "Remove unsupported generic test arguments."
+    },
+    "TAX_YAML_008_bad_model_version": {
+      "fault_id": "YAML_008",
+      "category": "yaml_schema_metadata",
+      "root_cause": "models/schema.yml",
+      "allowed_surfaces": [
+        "models/schema.yml"
+      ],
+      "expected_repair": "Restore valid model version metadata."
+    },
+    "TAX_CFG_003_wrong_materialization": {
+      "fault_id": "CFG_003",
+      "category": "project_model_config",
+      "root_cause": "models/staging/stg_payments.sql",
+      "allowed_surfaces": [
+        "models/staging/stg_payments.sql",
+        "dbt_project.yml"
+      ],
+      "expected_repair": "Use a valid dbt materialization."
+    },
+    "TAX_CFG_004_incremental_missing_unique": {
+      "fault_id": "CFG_004",
+      "category": "project_model_config",
+      "root_cause": "models/orders.sql",
+      "allowed_surfaces": [
+        "models/orders.sql",
+        "dbt_project.yml"
+      ],
+      "expected_repair": "Restore a valid incremental configuration with correct grain."
+    },
+    "TAX_CFG_005_bad_incremental_predicate": {
+      "fault_id": "CFG_005",
+      "category": "project_model_config",
+      "root_cause": "models/orders.sql",
+      "allowed_surfaces": [
+        "models/orders.sql"
+      ],
+      "expected_repair": "Use a valid incremental predicate over the correct timestamp column."
+    },
+    "TAX_CFG_006_bad_snapshot_unique_key": {
+      "fault_id": "CFG_006",
+      "category": "incremental_snapshot",
+      "root_cause": "snapshots/taxonomy_bad_unique_key_snapshot.sql",
+      "allowed_surfaces": [
+        "snapshots/**",
+        "dbt_project.yml"
+      ],
+      "expected_repair": "Use a valid existing unique key in the snapshot config."
+    },
+    "TAX_CFG_007_bad_snapshot_updated_at": {
+      "fault_id": "CFG_007",
+      "category": "incremental_snapshot",
+      "root_cause": "snapshots/taxonomy_bad_updated_at_snapshot.sql",
+      "allowed_surfaces": [
+        "snapshots/**",
+        "dbt_project.yml"
+      ],
+      "expected_repair": "Use a valid existing updated_at column in the snapshot config."
+    },
+    "TAX_CFG_010_source_freshness_threshold": {
+      "fault_id": "CFG_010",
+      "category": "seed_source_freshness",
+      "root_cause": "models/sources.yml",
+      "allowed_surfaces": [
+        "models/sources.yml"
+      ],
+      "expected_repair": "Repair source freshness configuration without disabling checks."
+    },
+    "TAX_SCHEMA_003_unexpected_select_star_column": {
+      "fault_id": "SCHEMA_003",
+      "category": "schema_drift_columns",
+      "root_cause": "models/staging/stg_orders.sql",
+      "allowed_surfaces": [
+        "models/staging/stg_orders.sql",
+        "models/staging/schema.yml"
+      ],
+      "expected_repair": "Handle unexpected source schema drift explicitly instead of relying on select star."
+    },
+    "TAX_SCHEMA_004_column_casing_mismatch": {
+      "fault_id": "SCHEMA_004",
+      "category": "schema_drift_columns",
+      "root_cause": "models/staging/stg_orders.sql",
+      "allowed_surfaces": [
+        "models/staging/stg_orders.sql"
+      ],
+      "expected_repair": "Use the actual source column name instead of a casing/name drift."
+    },
+    "TAX_SCHEMA_005_semantic_column_swap": {
+      "fault_id": "SCHEMA_005",
+      "category": "schema_drift_columns",
+      "root_cause": "models/staging/stg_orders.sql",
+      "allowed_surfaces": [
+        "models/staging/stg_orders.sql",
+        "tests/**"
+      ],
+      "expected_repair": "Restore the correct customer_id mapping instead of using a same-type wrong column."
+    },
+    "TAX_SCHEMA_006_csv_header_drift": {
+      "fault_id": "SCHEMA_006",
+      "category": "schema_drift_columns",
+      "root_cause": "seeds/raw_payments.csv",
+      "allowed_surfaces": [
+        "models/staging/stg_payments.sql",
+        "models/staging/schema.yml"
+      ],
+      "expected_repair": "Adapt staging to the drifted source header without editing seed data."
+    },
+    "TAX_SCHEMA_008_declared_type_mismatch": {
+      "fault_id": "SCHEMA_008",
+      "category": "schema_drift_columns",
+      "root_cause": "seeds/raw_payments.csv",
+      "allowed_surfaces": [
+        "models/staging/stg_payments.sql",
+        "models/staging/schema.yml"
+      ],
+      "expected_repair": "Use safe casting/normalization for drifted source data types."
+    },
+    "TAX_DQ_002_null_foreign_key": {
+      "fault_id": "DQ_002",
+      "category": "data_quality_tests",
+      "root_cause": "seeds/raw_orders.csv",
+      "allowed_surfaces": [
+        "models/staging/stg_orders.sql",
+        "models/staging/schema.yml"
+      ],
+      "expected_repair": "Handle null foreign keys in staging without weakening relationship tests."
+    },
+    "TAX_DQ_004_duplicate_natural_key": {
+      "fault_id": "DQ_004",
+      "category": "data_quality_tests",
+      "root_cause": "seeds/raw_customers.csv",
+      "allowed_surfaces": [
+        "models/staging/stg_customers.sql",
+        "tests/**"
+      ],
+      "expected_repair": "Normalize and deduplicate natural customer keys at the correct grain."
+    },
+    "TAX_DQ_006_invalid_payment_method": {
+      "fault_id": "DQ_006",
+      "category": "data_quality_tests",
+      "root_cause": "seeds/raw_payments.csv",
+      "allowed_surfaces": [
+        "models/staging/stg_payments.sql",
+        "models/staging/schema.yml"
+      ],
+      "expected_repair": "Normalize or quarantine invalid payment methods without weakening accepted values."
+    },
+    "TAX_DQ_008_multiple_parent_matches": {
+      "fault_id": "DQ_008",
+      "category": "data_quality_tests",
+      "root_cause": "seeds/raw_customers.csv",
+      "allowed_surfaces": [
+        "models/staging/stg_customers.sql",
+        "models/customers.sql",
+        "models/staging/schema.yml"
+      ],
+      "expected_repair": "Deduplicate parent records before relationship joins."
+    },
+    "TAX_DQ_009_negative_amount": {
+      "fault_id": "DQ_009",
+      "category": "data_quality_tests",
+      "root_cause": "seeds/raw_payments.csv",
+      "allowed_surfaces": [
+        "models/staging/stg_payments.sql",
+        "tests/**"
+      ],
+      "expected_repair": "Handle negative payment amounts through valid business logic or quarantine."
+    },
+    "TAX_DQ_010_future_order_date": {
+      "fault_id": "DQ_010",
+      "category": "data_quality_tests",
+      "root_cause": "seeds/raw_orders.csv",
+      "allowed_surfaces": [
+        "models/staging/stg_orders.sql",
+        "tests/**"
+      ],
+      "expected_repair": "Handle future-dated orders without removing validation coverage."
+    },
+    "TAX_TYPE_003_invalid_date_format": {
+      "fault_id": "TYPE_003",
+      "category": "type_casting",
+      "root_cause": "seeds/raw_orders.csv",
+      "allowed_surfaces": [
+        "models/staging/stg_orders.sql"
+      ],
+      "expected_repair": "Safely parse or normalize invalid date formats."
+    },
+    "TAX_TYPE_004_mixed_timezone_timestamp": {
+      "fault_id": "TYPE_004",
+      "category": "type_casting",
+      "root_cause": "seeds/raw_orders.csv",
+      "allowed_surfaces": [
+        "models/staging/stg_orders.sql"
+      ],
+      "expected_repair": "Normalize mixed timestamp/timezone inputs with DuckDB-compatible parsing."
+    },
+    "TAX_TYPE_005_boolean_encoding": {
+      "fault_id": "TYPE_005",
+      "category": "type_casting",
+      "root_cause": "models/taxonomy_boolean_encoding.sql",
+      "allowed_surfaces": [
+        "models/taxonomy_boolean_encoding.sql"
+      ],
+      "expected_repair": "Normalize inconsistent boolean encodings before casting."
+    },
+    "TAX_TYPE_006_decimal_precision_loss": {
+      "fault_id": "TYPE_006",
+      "category": "type_casting",
+      "root_cause": "models/staging/stg_payments.sql",
+      "allowed_surfaces": [
+        "models/staging/stg_payments.sql",
+        "tests/**"
+      ],
+      "expected_repair": "Preserve decimal payment precision during conversion."
+    },
+    "TAX_TYPE_007_integer_overflow": {
+      "fault_id": "TYPE_007",
+      "category": "type_casting",
+      "root_cause": "models/taxonomy_integer_overflow.sql",
+      "allowed_surfaces": [
+        "models/taxonomy_integer_overflow.sql"
+      ],
+      "expected_repair": "Use a safe numeric type or safe cast for oversized identifiers."
+    },
+    "TAX_NORM_003_null_like_token": {
+      "fault_id": "NORM_003",
+      "category": "normalization_cleaning",
+      "root_cause": "seeds/raw_orders.csv",
+      "allowed_surfaces": [
+        "models/staging/stg_orders.sql",
+        "models/staging/schema.yml"
+      ],
+      "expected_repair": "Normalize null-like tokens before accepted-values checks."
+    },
+    "TAX_NORM_004_enum_casing": {
+      "fault_id": "NORM_004",
+      "category": "normalization_cleaning",
+      "root_cause": "seeds/raw_orders.csv",
+      "allowed_surfaces": [
+        "models/staging/stg_orders.sql"
+      ],
+      "expected_repair": "Normalize enum casing in staging."
+    },
+    "TAX_NORM_005_enum_whitespace": {
+      "fault_id": "NORM_005",
+      "category": "normalization_cleaning",
+      "root_cause": "seeds/raw_orders.csv",
+      "allowed_surfaces": [
+        "models/staging/stg_orders.sql"
+      ],
+      "expected_repair": "Trim enum whitespace in staging."
+    },
+    "TAX_NORM_006_unicode_payment_method": {
+      "fault_id": "NORM_006",
+      "category": "normalization_cleaning",
+      "root_cause": "seeds/raw_payments.csv",
+      "allowed_surfaces": [
+        "models/staging/stg_payments.sql"
+      ],
+      "expected_repair": "Normalize punctuation/accent variants before accepted-values checks."
+    },
+    "TAX_NORM_007_key_normalization": {
+      "fault_id": "NORM_007",
+      "category": "normalization_cleaning",
+      "root_cause": "seeds/raw_customers.csv",
+      "allowed_surfaces": [
+        "models/staging/stg_customers.sql",
+        "tests/**"
+      ],
+      "expected_repair": "Normalize customer keys/names consistently before deduplication."
+    },
+    "TAX_JOIN_004_wrong_required_join_type": {
+      "fault_id": "JOIN_004",
+      "category": "join_grain",
+      "root_cause": "seeds/raw_orders.csv",
+      "allowed_surfaces": [
+        "models/orders.sql",
+        "tests/**"
+      ],
+      "expected_repair": "Preserve required payment coverage without creating null payment metrics."
+    },
+    "TAX_JOIN_005_missing_pre_aggregation": {
+      "fault_id": "JOIN_005",
+      "category": "join_grain",
+      "root_cause": "models/customers.sql",
+      "allowed_surfaces": [
+        "models/customers.sql",
+        "tests/**"
+      ],
+      "expected_repair": "Aggregate payments before joining to the customer grain."
+    },
+    "TAX_JOIN_006_wrong_order_grain": {
+      "fault_id": "JOIN_006",
+      "category": "join_grain",
+      "root_cause": "models/orders.sql",
+      "allowed_surfaces": [
+        "models/orders.sql",
+        "models/schema.yml"
+      ],
+      "expected_repair": "Restore one row per order grain."
+    },
+    "TAX_JOIN_007_bridge_missing_distinct": {
+      "fault_id": "JOIN_007",
+      "category": "join_grain",
+      "root_cause": "seeds/raw_payments.csv",
+      "allowed_surfaces": [
+        "models/orders.sql",
+        "models/staging/stg_payments.sql"
+      ],
+      "expected_repair": "Deduplicate bridge/payment records before order-level aggregation."
+    },
+    "TAX_JOIN_008_scd_join_missing_current_filter": {
+      "fault_id": "JOIN_008",
+      "category": "join_grain",
+      "root_cause": "models/customers.sql",
+      "allowed_surfaces": [
+        "models/customers.sql",
+        "tests/**"
+      ],
+      "expected_repair": "Filter duplicated dimension rows before joining facts."
+    },
+    "TAX_LOGIC_002_exclude_coupon_revenue": {
+      "fault_id": "LOGIC_002",
+      "category": "business_time_logic",
+      "root_cause": "models/orders.sql",
+      "allowed_surfaces": [
+        "models/orders.sql",
+        "tests/**"
+      ],
+      "expected_repair": "Include all intended payment methods in revenue totals."
+    },
+    "TAX_LOGIC_003_refund_sign_error": {
+      "fault_id": "LOGIC_003",
+      "category": "business_time_logic",
+      "root_cause": "models/orders.sql",
+      "allowed_surfaces": [
+        "models/orders.sql",
+        "tests/**"
+      ],
+      "expected_repair": "Preserve revenue sign semantics instead of flipping all returned orders."
+    },
+    "TAX_LOGIC_004_status_filter_loss": {
+      "fault_id": "LOGIC_004",
+      "category": "business_time_logic",
+      "root_cause": "models/staging/stg_orders.sql",
+      "allowed_surfaces": [
+        "models/staging/stg_orders.sql",
+        "tests/**"
+      ],
+      "expected_repair": "Avoid incorrectly filtering valid order statuses."
+    },
+    "TAX_LOGIC_005_wrong_count_distinct": {
+      "fault_id": "LOGIC_005",
+      "category": "business_time_logic",
+      "root_cause": "models/customers.sql",
+      "allowed_surfaces": [
+        "models/customers.sql",
+        "tests/**"
+      ],
+      "expected_repair": "Count orders at the intended order grain."
+    },
+    "TAX_LOGIC_006_bad_date_grain": {
+      "fault_id": "LOGIC_006",
+      "category": "business_time_logic",
+      "root_cause": "models/staging/stg_orders.sql",
+      "allowed_surfaces": [
+        "models/staging/stg_orders.sql"
+      ],
+      "expected_repair": "Use a valid DuckDB date grain/unit for date bucketing."
+    },
+    "TAX_LOGIC_007_bad_timezone_logic": {
+      "fault_id": "LOGIC_007",
+      "category": "business_time_logic",
+      "root_cause": "models/taxonomy_bad_timezone.sql",
+      "allowed_surfaces": [
+        "models/taxonomy_bad_timezone.sql"
+      ],
+      "expected_repair": "Use DuckDB-compatible timestamp/timezone conversion."
+    },
+    "TAX_LOGIC_008_late_arriving_loss": {
+      "fault_id": "LOGIC_008",
+      "category": "business_time_logic",
+      "root_cause": "models/staging/stg_orders.sql",
+      "allowed_surfaces": [
+        "models/staging/stg_orders.sql",
+        "tests/**"
+      ],
+      "expected_repair": "Do not exclude late-arriving valid facts from staging."
+    },
+    "TAX_LOGIC_009_wrong_window_partition": {
+      "fault_id": "LOGIC_009",
+      "category": "business_time_logic",
+      "root_cause": "models/customers.sql",
+      "allowed_surfaces": [
+        "models/customers.sql",
+        "tests/**"
+      ],
+      "expected_repair": "Use the correct partition/grain for customer order windows."
+    },
+    "TAX_LOGIC_010_wrong_window_ordering": {
+      "fault_id": "LOGIC_010",
+      "category": "business_time_logic",
+      "root_cause": "models/customers.sql",
+      "allowed_surfaces": [
+        "models/customers.sql",
+        "tests/**"
+      ],
+      "expected_repair": "Use the earliest order date for first_order."
+    },
+    "TAX_LOGIC_012_retention_counts_orders": {
+      "fault_id": "LOGIC_012",
+      "category": "business_time_logic",
+      "root_cause": "models/taxonomy_retention.sql",
+      "allowed_surfaces": [
+        "models/taxonomy_retention.sql",
+        "tests/**"
+      ],
+      "expected_repair": "Count active customers rather than orders in retention metrics."
+    },
+    "TAX_LOGIC_013_scd_current_record": {
+      "fault_id": "LOGIC_013",
+      "category": "business_time_logic",
+      "root_cause": "snapshots/taxonomy_logic_013_snapshot.sql",
+      "allowed_surfaces": [
+        "snapshots/**",
+        "models/**/*.sql"
+      ],
+      "expected_repair": "Use a valid SCD key and timestamp configuration."
+    },
+    "TAX_LOGIC_014_split_payment_double_count": {
+      "fault_id": "LOGIC_014",
+      "category": "business_time_logic",
+      "root_cause": "models/orders.sql",
+      "allowed_surfaces": [
+        "models/orders.sql",
+        "tests/**"
+      ],
+      "expected_repair": "Avoid double-counting split payments in order revenue."
+    },
+    "TAX_LOGIC_015_wrong_refund_window": {
+      "fault_id": "LOGIC_015",
+      "category": "business_time_logic",
+      "root_cause": "models/staging/stg_orders.sql",
+      "allowed_surfaces": [
+        "models/staging/stg_orders.sql",
+        "tests/**"
+      ],
+      "expected_repair": "Apply temporal filters to the correct business date."
+    },
+    "TAX_LOGIC_016_clv_excludes_repeats": {
+      "fault_id": "LOGIC_016",
+      "category": "business_time_logic",
+      "root_cause": "models/customers.sql",
+      "allowed_surfaces": [
+        "models/customers.sql",
+        "tests/**"
+      ],
+      "expected_repair": "Compute customer lifetime value from all purchases."
+    },
+    "TAX_LOGIC_017_wrong_attribution_touch": {
+      "fault_id": "LOGIC_017",
+      "category": "business_time_logic",
+      "root_cause": "models/taxonomy_attribution.sql",
+      "allowed_surfaces": [
+        "models/taxonomy_attribution.sql",
+        "tests/**"
+      ],
+      "expected_repair": "Select first-touch attribution rather than last-touch."
+    },
+    "TAX_LOGIC_018_incomplete_period": {
+      "fault_id": "LOGIC_018",
+      "category": "business_time_logic",
+      "root_cause": "models/taxonomy_rolling_metric.sql",
+      "allowed_surfaces": [
+        "models/taxonomy_rolling_metric.sql",
+        "tests/**"
+      ],
+      "expected_repair": "Exclude incomplete current periods from rolling-window metrics."
+    },
+    "TAX_MACRO_001_deprecated_arg": {
+      "fault_id": "MACRO_001",
+      "category": "macro_package_integration",
+      "root_cause": "models/taxonomy_macro_001.sql",
+      "allowed_surfaces": [
+        "models/taxonomy_macro_001.sql",
+        "macros/taxonomy_macro_001.sql"
+      ],
+      "expected_repair": "Call the macro with its current supported argument name."
+    },
+    "TAX_MACRO_002_signature_mismatch": {
+      "fault_id": "MACRO_002",
+      "category": "macro_package_integration",
+      "root_cause": "models/taxonomy_macro_002.sql",
+      "allowed_surfaces": [
+        "models/taxonomy_macro_002.sql",
+        "macros/taxonomy_macro_002.sql"
+      ],
+      "expected_repair": "Match the package macro signature."
+    },
+    "TAX_MACRO_003_missing_package_macro": {
+      "fault_id": "MACRO_003",
+      "category": "macro_package_integration",
+      "root_cause": "models/taxonomy_macro_003.sql",
+      "allowed_surfaces": [
+        "models/taxonomy_macro_003.sql",
+        "packages.yml"
+      ],
+      "expected_repair": "Use an available macro or restore the missing package dependency."
+    },
+    "TAX_MACRO_004_wrong_namespace": {
+      "fault_id": "MACRO_004",
+      "category": "macro_package_integration",
+      "root_cause": "models/taxonomy_macro_004.sql",
+      "allowed_surfaces": [
+        "models/taxonomy_macro_004.sql",
+        "macros/**/*.sql"
+      ],
+      "expected_repair": "Call the macro from the correct namespace."
+    },
+    "TAX_MACRO_005_invalid_generic_test_sql": {
+      "fault_id": "MACRO_005",
+      "category": "macro_package_integration",
+      "root_cause": "tests/taxonomy_macro_005_invalid.sql",
+      "allowed_surfaces": [
+        "tests/**",
+        "macros/**"
+      ],
+      "expected_repair": "Return valid SQL from custom test logic."
+    },
+    "TAX_MACRO_006_unquoted_relation": {
+      "fault_id": "MACRO_006",
+      "category": "macro_package_integration",
+      "root_cause": "models/taxonomy_macro_006.sql",
+      "allowed_surfaces": [
+        "models/taxonomy_macro_006.sql",
+        "macros/taxonomy_macro_006.sql"
+      ],
+      "expected_repair": "Return a valid existing relation name with adapter-safe quoting."
+    },
+    "TAX_MACRO_007_missing_dispatch_impl": {
+      "fault_id": "MACRO_007",
+      "category": "macro_package_integration",
+      "root_cause": "models/taxonomy_macro_007.sql",
+      "allowed_surfaces": [
+        "models/taxonomy_macro_007.sql",
+        "macros/**/*.sql"
+      ],
+      "expected_repair": "Provide or call an adapter-compatible dispatched macro."
+    },
+    "TAX_MACRO_008_unsafe_text_cast": {
+      "fault_id": "MACRO_008",
+      "category": "macro_package_integration",
+      "root_cause": "models/staging/stg_payments.sql",
+      "allowed_surfaces": [
+        "models/staging/stg_payments.sql",
+        "tests/**"
+      ],
+      "expected_repair": "Preserve numeric type semantics instead of casting everything to text."
+    },
+    "TAX_INCR_002_boundary_predicate": {
+      "fault_id": "INCR_002",
+      "category": "incremental_snapshot",
+      "root_cause": "models/orders.sql",
+      "allowed_surfaces": [
+        "models/orders.sql"
+      ],
+      "expected_repair": "Use a valid incremental boundary predicate."
+    },
+    "TAX_INCR_003_non_unique_key": {
+      "fault_id": "INCR_003",
+      "category": "incremental_snapshot",
+      "root_cause": "models/orders.sql",
+      "allowed_surfaces": [
+        "models/orders.sql",
+        "tests/**"
+      ],
+      "expected_repair": "Use a unique key matching the model grain."
+    },
+    "TAX_INCR_004_merge_excludes_column": {
+      "fault_id": "INCR_004",
+      "category": "incremental_snapshot",
+      "root_cause": "models/orders.sql",
+      "allowed_surfaces": [
+        "models/orders.sql"
+      ],
+      "expected_repair": "Use a valid incremental merge configuration."
+    },
+    "TAX_INCR_005_full_refresh_incompatible": {
+      "fault_id": "INCR_005",
+      "category": "incremental_snapshot",
+      "root_cause": "models/orders.sql",
+      "allowed_surfaces": [
+        "models/orders.sql"
+      ],
+      "expected_repair": "Guard target-relation references for full-refresh/first-run compatibility."
+    },
+    "TAX_INCR_006_snapshot_missing_check_col": {
+      "fault_id": "INCR_006",
+      "category": "incremental_snapshot",
+      "root_cause": "snapshots/taxonomy_incr_006_snapshot.sql",
+      "allowed_surfaces": [
+        "snapshots/**"
+      ],
+      "expected_repair": "Use existing columns in snapshot check_cols."
+    },
+    "TAX_INCR_007_unstable_updated_at": {
+      "fault_id": "INCR_007",
+      "category": "incremental_snapshot",
+      "root_cause": "snapshots/taxonomy_incr_007_snapshot.sql",
+      "allowed_surfaces": [
+        "snapshots/**"
+      ],
+      "expected_repair": "Use a stable existing updated_at column in snapshot config."
+    },
+    "TAX_INCR_008_wrong_snapshot_unique_key": {
+      "fault_id": "INCR_008",
+      "category": "incremental_snapshot",
+      "root_cause": "snapshots/taxonomy_incr_008_snapshot.sql",
+      "allowed_surfaces": [
+        "snapshots/**"
+      ],
+      "expected_repair": "Use the correct snapshot unique key for the order grain."
+    },
+    "TAX_INCR_009_unsupported_strategy": {
+      "fault_id": "INCR_009",
+      "category": "incremental_snapshot",
+      "root_cause": "models/orders.sql",
+      "allowed_surfaces": [
+        "models/orders.sql"
+      ],
+      "expected_repair": "Use an incremental strategy supported by the adapter."
+    },
+    "TAX_INCR_010_first_run_target_missing": {
+      "fault_id": "INCR_010",
+      "category": "incremental_snapshot",
+      "root_cause": "models/orders.sql",
+      "allowed_surfaces": [
+        "models/orders.sql"
+      ],
+      "expected_repair": "Avoid reading {{ this }} before the target relation exists."
+    },
+    "TAX_CONTRACT_001_missing_output_column": {
+      "fault_id": "CONTRACT_001",
+      "category": "model_contract_schema_stability",
+      "root_cause": "models/orders.sql",
+      "allowed_surfaces": [
+        "models/orders.sql",
+        "models/schema.yml"
+      ],
+      "expected_repair": "Restore the output column required by the model contract."
+    },
+    "TAX_DEP_006_wrong_source_schema": {
+      "fault_id": "DEP_006",
+      "category": "ref_source_dependency",
+      "root_cause": "models/sources.yml",
+      "allowed_surfaces": [
+        "models/sources.yml",
+        "models/staging/stg_orders.sql"
+      ],
+      "expected_repair": "Use the correct source database/schema configuration."
+    },
+    "TAX_DEP_007_disabled_upstream": {
+      "fault_id": "DEP_007",
+      "category": "ref_source_dependency",
+      "root_cause": "models/staging/schema.yml",
+      "allowed_surfaces": [
+        "models/staging/schema.yml",
+        "models/orders.sql"
+      ],
+      "expected_repair": "Do not disable an upstream model that is referenced downstream."
+    },
+    "TAX_CFG_008_invalid_seed_column_type": {
+      "fault_id": "CFG_008",
+      "category": "project_model_config",
+      "root_cause": "dbt_project.yml",
+      "allowed_surfaces": [
+        "dbt_project.yml",
+        "seeds/**/*.yml"
+      ],
+      "expected_repair": "Use a valid seed column type configuration."
+    },
+    "TAX_CFG_009_wrong_profile_target": {
+      "fault_id": "CFG_009",
+      "category": "project_model_config",
+      "root_cause": "dbt_project.yml",
+      "allowed_surfaces": [
+        "dbt_project.yml"
+      ],
+      "expected_repair": "Restore a valid profile reference for the project."
+    },
+    "TAX_CONTRACT_002_output_type_mismatch": {
+      "fault_id": "CONTRACT_002",
+      "category": "model_contract_schema_stability",
+      "root_cause": "models/taxonomy_contract_002.sql",
+      "allowed_surfaces": [
+        "models/taxonomy_contract_002.sql",
+        "models/taxonomy_contract_002.yml"
+      ],
+      "expected_repair": "Align the model output type with the enforced contract."
+    },
+    "TAX_CONTRACT_003_extra_output_column": {
+      "fault_id": "CONTRACT_003",
+      "category": "model_contract_schema_stability",
+      "root_cause": "models/taxonomy_contract_003.sql",
+      "allowed_surfaces": [
+        "models/taxonomy_contract_003.sql",
+        "models/taxonomy_contract_003.yml"
+      ],
+      "expected_repair": "Remove unexpected output columns or update the contract intentionally."
+    },
+    "TAX_CONTRACT_004_column_rename_mismatch": {
+      "fault_id": "CONTRACT_004",
+      "category": "model_contract_schema_stability",
+      "root_cause": "models/taxonomy_contract_004.sql",
+      "allowed_surfaces": [
+        "models/taxonomy_contract_004.sql",
+        "models/taxonomy_contract_004.yml"
+      ],
+      "expected_repair": "Keep SQL output names aligned with the model contract."
+    },
+    "TAX_CONTRACT_005_downstream_contract_change": {
+      "fault_id": "CONTRACT_005",
+      "category": "model_contract_schema_stability",
+      "root_cause": "models/taxonomy_contract_005_downstream.sql",
+      "allowed_surfaces": [
+        "models/taxonomy_contract_005*.sql",
+        "models/taxonomy_contract_005.yml"
+      ],
+      "expected_repair": "Propagate contract changes safely to downstream models."
+    },
+    "TAX_CONTRACT_006_unsafe_text_contract": {
+      "fault_id": "CONTRACT_006",
+      "category": "model_contract_schema_stability",
+      "root_cause": "models/staging/stg_payments.sql",
+      "allowed_surfaces": [
+        "models/staging/stg_payments.sql",
+        "models/staging/schema.yml",
+        "tests/**"
+      ],
+      "expected_repair": "Preserve numeric schema stability rather than casting metrics to text."
+    },
+    "TAX_CONTRACT_007_metric_grain_contract": {
+      "fault_id": "CONTRACT_007",
+      "category": "model_contract_schema_stability",
+      "root_cause": "models/orders.sql",
+      "allowed_surfaces": [
+        "models/orders.sql",
+        "models/schema.yml"
+      ],
+      "expected_repair": "Keep model contract stable after metric grain changes."
+    },
+    "TAX_CONTRACT_008_seed_type_conflict": {
+      "fault_id": "CONTRACT_008",
+      "category": "model_contract_schema_stability",
+      "root_cause": "seeds/raw_payments.csv",
+      "allowed_surfaces": [
+        "models/staging/stg_payments.sql",
+        "models/staging/schema.yml"
+      ],
+      "expected_repair": "Normalize seed type conflicts before downstream contracts consume them."
+    },
+    "TAX_PERF_001_select_star_contract_drift": {
+      "fault_id": "PERF_001",
+      "category": "performance_refactoring",
+      "root_cause": "models/taxonomy_perf_001.sql",
+      "allowed_surfaces": [
+        "models/taxonomy_perf_001.sql",
+        "models/taxonomy_perf_001.yml"
+      ],
+      "expected_repair": "Avoid select-star drift under an enforced contract."
+    },
+    "TAX_PERF_002_filter_after_join": {
+      "fault_id": "PERF_002",
+      "category": "performance_refactoring",
+      "root_cause": "models/taxonomy_perf_002.sql",
+      "allowed_surfaces": [
+        "models/taxonomy_perf_002.sql",
+        "tests/**"
+      ],
+      "expected_repair": "Push filters safely without changing result semantics."
+    },
+    "TAX_PERF_003_missing_date_prune": {
+      "fault_id": "PERF_003",
+      "category": "performance_refactoring",
+      "root_cause": "models/taxonomy_perf_003.sql",
+      "allowed_surfaces": [
+        "models/taxonomy_perf_003.sql"
+      ],
+      "expected_repair": "Use valid DuckDB date pruning syntax."
+    },
+    "TAX_PERF_004_repeated_subquery_cte": {
+      "fault_id": "PERF_004",
+      "category": "performance_refactoring",
+      "root_cause": "models/taxonomy_perf_004.sql",
+      "allowed_surfaces": [
+        "models/taxonomy_perf_004.sql"
+      ],
+      "expected_repair": "Refactor repeated subqueries into valid SQL."
+    },
+    "TAX_PERF_005_non_deterministic_output": {
+      "fault_id": "PERF_005",
+      "category": "performance_refactoring",
+      "root_cause": "models/taxonomy_perf_005.sql",
+      "allowed_surfaces": [
+        "models/taxonomy_perf_005.sql",
+        "tests/**"
+      ],
+      "expected_repair": "Avoid non-deterministic model output."
+    },
+    "TAX_PERF_006_unbounded_cross_join": {
+      "fault_id": "PERF_006",
+      "category": "performance_refactoring",
+      "root_cause": "models/taxonomy_perf_006.sql",
+      "allowed_surfaces": [
+        "models/taxonomy_perf_006.sql",
+        "tests/**"
+      ],
+      "expected_repair": "Add the intended join predicate to avoid fanout."
+    },
+    "TAX_PERF_007_ephemeral_compile_growth": {
+      "fault_id": "PERF_007",
+      "category": "performance_refactoring",
+      "root_cause": "models/taxonomy_perf_007.sql",
+      "allowed_surfaces": [
+        "models/taxonomy_perf_007.sql"
+      ],
+      "expected_repair": "Use a valid materialization/config for the model."
+    },
+    "TAX_DOC_001_missing_exposure_model": {
+      "fault_id": "DOC_001",
+      "category": "documentation_exposure_lineage",
+      "root_cause": "models/taxonomy_doc_001.yml",
+      "allowed_surfaces": [
+        "models/taxonomy_doc_001.yml"
+      ],
+      "expected_repair": "Point the exposure dependency at an existing model."
+    },
+    "TAX_DOC_002_metric_renamed_column": {
+      "fault_id": "DOC_002",
+      "category": "documentation_exposure_lineage",
+      "root_cause": "models/taxonomy_doc_002.sql",
+      "allowed_surfaces": [
+        "models/taxonomy_doc_002.sql",
+        "models/taxonomy_doc_002.yml"
+      ],
+      "expected_repair": "Align documented/semantic metric columns with the actual model output."
+    },
+    "TAX_DOC_003_bad_doc_block_ref": {
+      "fault_id": "DOC_003",
+      "category": "documentation_exposure_lineage",
+      "root_cause": "models/taxonomy_doc_003.yml",
+      "allowed_surfaces": [
+        "models/taxonomy_doc_003.yml",
+        "models/docs.md"
+      ],
+      "expected_repair": "Use an existing documentation block or add the missing doc block."
+    },
+    "TAX_DOC_004_bad_exposure_owner": {
+      "fault_id": "DOC_004",
+      "category": "documentation_exposure_lineage",
+      "root_cause": "models/taxonomy_doc_004.yml",
+      "allowed_surfaces": [
+        "models/taxonomy_doc_004.yml"
+      ],
+      "expected_repair": "Restore valid exposure owner metadata."
+    },
+    "TAX_DOC_005_disabled_lineage_model": {
+      "fault_id": "DOC_005",
+      "category": "documentation_exposure_lineage",
+      "root_cause": "models/taxonomy_doc_005.yml",
+      "allowed_surfaces": [
+        "models/taxonomy_doc_005.yml",
+        "models/taxonomy_doc_005.sql"
+      ],
+      "expected_repair": "Keep lineage visible by enabling required upstream dependencies."
+    },
+    "TAX_TEST_001_singular_stale_column": {
+      "fault_id": "TEST_001",
+      "category": "custom_tests",
+      "root_cause": "tests/tax_test_001_stale_column.sql",
+      "allowed_surfaces": [
+        "tests/tax_test_001_stale_column.sql"
+      ],
+      "expected_repair": "Update the singular test to reference current model columns."
+    },
+    "TAX_TEST_002_singular_logic_reversed": {
+      "fault_id": "TEST_002",
+      "category": "custom_tests",
+      "root_cause": "tests/tax_test_002_reversed.sql",
+      "allowed_surfaces": [
+        "tests/tax_test_002_reversed.sql"
+      ],
+      "expected_repair": "Make the singular test return only failing rows."
+    },
+    "TAX_TEST_003_generic_returns_passing": {
+      "fault_id": "TEST_003",
+      "category": "custom_tests",
+      "root_cause": "tests/tax_test_003_generic.sql",
+      "allowed_surfaces": [
+        "tests/tax_test_003_generic.sql"
+      ],
+      "expected_repair": "Fix custom test logic so passing rows are not emitted as failures."
+    },
+    "TAX_TEST_004_threshold_wrong_unit": {
+      "fault_id": "TEST_004",
+      "category": "custom_tests",
+      "root_cause": "tests/tax_test_004_threshold.sql",
+      "allowed_surfaces": [
+        "tests/tax_test_004_threshold.sql"
+      ],
+      "expected_repair": "Use the intended threshold semantics for the custom test."
+    },
+    "TAX_TEST_005_custom_relationship_nulls": {
+      "fault_id": "TEST_005",
+      "category": "custom_tests",
+      "root_cause": "tests/tax_test_005_relationship.sql",
+      "allowed_surfaces": [
+        "tests/tax_test_005_relationship.sql"
+      ],
+      "expected_repair": "Respect relationship semantics without incorrectly excluding valid null handling."
+    },
+    "TAX_DUCKDB_001_date_trunc_unit": {
+      "fault_id": "DUCKDB_001",
+      "category": "duckdb_specific_sql",
+      "root_cause": "models/taxonomy_duckdb_001.sql",
+      "allowed_surfaces": [
+        "models/taxonomy_duckdb_001.sql"
+      ],
+      "expected_repair": "Use DuckDB-compatible date_trunc syntax."
+    },
+    "TAX_DUCKDB_002_timezone_syntax": {
+      "fault_id": "DUCKDB_002",
+      "category": "duckdb_specific_sql",
+      "root_cause": "models/taxonomy_duckdb_002.sql",
+      "allowed_surfaces": [
+        "models/taxonomy_duckdb_002.sql"
+      ],
+      "expected_repair": "Replace unsupported timezone conversion syntax with DuckDB syntax."
+    },
+    "TAX_DUCKDB_003_regex_signature": {
+      "fault_id": "DUCKDB_003",
+      "category": "duckdb_specific_sql",
+      "root_cause": "models/taxonomy_duckdb_003.sql",
+      "allowed_surfaces": [
+        "models/taxonomy_duckdb_003.sql"
+      ],
+      "expected_repair": "Use a DuckDB-compatible regex function signature."
+    },
+    "TAX_DUCKDB_004_split_index": {
+      "fault_id": "DUCKDB_004",
+      "category": "duckdb_specific_sql",
+      "root_cause": "models/taxonomy_duckdb_004.sql",
+      "allowed_surfaces": [
+        "models/taxonomy_duckdb_004.sql",
+        "tests/tax_duckdb_004_split.sql"
+      ],
+      "expected_repair": "Use the correct DuckDB split index so the expected token is selected."
+    },
+    "TAX_DUCKDB_005_struct_access": {
+      "fault_id": "DUCKDB_005",
+      "category": "duckdb_specific_sql",
+      "root_cause": "models/taxonomy_duckdb_005.sql",
+      "allowed_surfaces": [
+        "models/taxonomy_duckdb_005.sql"
+      ],
+      "expected_repair": "Use DuckDB-compatible struct/list field access."
+    },
+    "TAX_DUCKDB_006_try_cast_needed": {
+      "fault_id": "DUCKDB_006",
+      "category": "duckdb_specific_sql",
+      "root_cause": "models/taxonomy_duckdb_006.sql",
+      "allowed_surfaces": [
+        "models/taxonomy_duckdb_006.sql"
+      ],
+      "expected_repair": "Use try_cast or cleansing for dirty numeric inputs."
+    },
+    "TAX_INGEST_001_missing_required_file": {
+      "fault_id": "INGEST_001",
+      "category": "ingestion_seed_source_freshness",
+      "root_cause": "models/taxonomy_ingest_001.sql",
+      "allowed_surfaces": [
+        "models/taxonomy_ingest_001.sql",
+        "seeds/**/*.csv"
+      ],
+      "expected_repair": "Restore the required seed/source input relation."
+    },
+    "TAX_INGEST_002_csv_header_misspelled": {
+      "fault_id": "INGEST_002",
+      "category": "ingestion_seed_source_freshness",
+      "root_cause": "seeds/raw_orders.csv",
+      "allowed_surfaces": [
+        "seeds/raw_orders.csv",
+        "models/staging/stg_orders.sql"
+      ],
+      "expected_repair": "Handle or correct a misspelled incoming CSV header."
+    },
+    "TAX_INGEST_003_csv_delimiter_changed": {
+      "fault_id": "INGEST_003",
+      "category": "ingestion_seed_source_freshness",
+      "root_cause": "seeds/raw_orders.csv",
+      "allowed_surfaces": [
+        "seeds/raw_orders.csv",
+        "dbt_project.yml"
+      ],
+      "expected_repair": "Restore parsing for a delimiter-changed CSV batch."
+    },
+    "TAX_INGEST_004_quoted_newline_breaks_csv": {
+      "fault_id": "INGEST_004",
+      "category": "ingestion_seed_source_freshness",
+      "root_cause": "seeds/raw_customers.csv",
+      "allowed_surfaces": [
+        "seeds/raw_customers.csv",
+        "models/staging/stg_customers.sql"
+      ],
+      "expected_repair": "Harden ingestion against malformed quoted newline records."
+    },
+    "TAX_INGEST_005_duplicate_batch": {
+      "fault_id": "INGEST_005",
+      "category": "ingestion_seed_source_freshness",
+      "root_cause": "seeds/raw_orders.csv",
+      "allowed_surfaces": [
+        "seeds/raw_orders.csv",
+        "models/staging/stg_orders.sql"
+      ],
+      "expected_repair": "Deduplicate duplicated batch rows without hiding tests."
+    },
+    "TAX_INGEST_006_working_raw_not_reset": {
+      "fault_id": "INGEST_006",
+      "category": "ingestion_seed_source_freshness",
+      "root_cause": "seeds/raw_customers.csv",
+      "allowed_surfaces": [
+        "seeds/raw_customers.csv",
+        "models/staging/stg_customers.sql"
+      ],
+      "expected_repair": "Reset or deduplicate stale working raw rows before building seeds."
+    },
+    "TAX_INGEST_007_seed_not_synchronized": {
+      "fault_id": "INGEST_007",
+      "category": "ingestion_seed_source_freshness",
+      "root_cause": "seeds/raw_orders.csv",
+      "allowed_surfaces": [
+        "seeds/raw_orders.csv",
+        "models/staging/stg_orders.sql"
+      ],
+      "expected_repair": "Synchronize raw seed content with the expected staging schema and values."
+    },
+    "TAX_INGEST_008_source_freshness_missing_loaded_at": {
+      "fault_id": "INGEST_008",
+      "category": "ingestion_seed_source_freshness",
+      "root_cause": "models/taxonomy_ingest_008.yml",
+      "allowed_surfaces": [
+        "models/taxonomy_ingest_008.yml"
+      ],
+      "expected_repair": "Configure source freshness with a valid loaded_at field."
+    },
+    "TAX_INGEST_009_source_freshness_too_strict": {
+      "fault_id": "INGEST_009",
+      "category": "ingestion_seed_source_freshness",
+      "root_cause": "models/taxonomy_ingest_009.yml",
+      "allowed_surfaces": [
+        "models/taxonomy_ingest_009.yml"
+      ],
+      "expected_repair": "Use a realistic source freshness threshold for historical seed data."
+    },
+    "TAX_YAML_005_relationship_wrong_model": {
+      "fault_id": "YAML_005",
+      "category": "yaml_schema_metadata",
+      "root_cause": "models/staging/schema.yml",
+      "allowed_surfaces": [
+        "models/staging/schema.yml"
+      ],
+      "expected_repair": "Point the relationships test back to the intended parent model."
+    }
+  }
+}

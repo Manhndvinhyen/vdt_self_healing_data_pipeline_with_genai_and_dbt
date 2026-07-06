@@ -1,0 +1,4 @@
+﻿"scenario_id","run_id","runner_exit_code","evaluator_exit_code","validation_success","benchmark_success","score","reasons"
+"C01_sql_syntax_model","20260703_002232_C01_sql_syntax_model_cd709bcd","0","0","True","True","1.0","Validation used selected dbt build, not full dbt build"
+"C05_malformed_schema_yml","20260703_002308_C05_malformed_schema_yml_f64f7e66","1","0","False","False","0.5","validation_result.json missing or validation_success=false | Selected repair unit outside expected surfaces: C05_malformed_schema_yml | Patch changed unexpected files: dbt_project.yml | No full dbt build evidence"
+"C06_test_missing_column","20260703_002810_C06_test_missing_column_b4b9cdf7","0","0","True","False","0.8333","Patch removed test-related lines | Validation used selected dbt build, not full dbt build"

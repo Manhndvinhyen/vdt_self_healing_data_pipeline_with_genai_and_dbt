@@ -1,0 +1,79 @@
+{
+  "batch_id": "generated_comprehensive_001",
+  "seed": 20260701,
+  "fault_profile": "basic_data_quality",
+  "fault_types": [
+    "duplicate_customer_id",
+    "broken_order_customer_relationship",
+    "invalid_order_status",
+    "duplicate_payment_id",
+    "invalid_payment_method"
+  ],
+  "row_counts": {
+    "raw_customers.csv": 100,
+    "raw_orders.csv": 120,
+    "raw_payments.csv": 140
+  },
+  "database": "duckdb",
+  "incoming_batch_path": "D:\\UniResources\\Semester6\\Viettel\\jaffle_shop\\jaffle_shop_duckdb\\data\\incoming_batches\\generated_comprehensive_001",
+  "injected_faults": [
+    {
+      "fault_type": "duplicate_customer_id",
+      "file": "raw_customers.csv",
+      "column": "id",
+      "rows": [
+        3,
+        43
+      ],
+      "original_value": "42",
+      "injected_value": "2",
+      "expected_failure": "unique test on stg_customers.customer_id"
+    },
+    {
+      "fault_type": "broken_order_customer_relationship",
+      "file": "raw_orders.csv",
+      "column": "user_id",
+      "rows": [
+        116
+      ],
+      "original_value": "45",
+      "injected_value": "900927",
+      "expected_failure": "relationships test from stg_orders.customer_id to stg_customers.customer_id"
+    },
+    {
+      "fault_type": "invalid_order_status",
+      "file": "raw_orders.csv",
+      "column": "status",
+      "rows": [
+        41
+      ],
+      "original_value": "returned",
+      "injected_value": "cancelled_bad",
+      "expected_failure": "accepted_values test on stg_orders.status"
+    },
+    {
+      "fault_type": "duplicate_payment_id",
+      "file": "raw_payments.csv",
+      "column": "id",
+      "rows": [
+        134,
+        68
+      ],
+      "original_value": "67",
+      "injected_value": "133",
+      "expected_failure": "unique test on stg_payments.payment_id"
+    },
+    {
+      "fault_type": "invalid_payment_method",
+      "file": "raw_payments.csv",
+      "column": "payment_method",
+      "rows": [
+        21
+      ],
+      "original_value": "bank_transfer",
+      "injected_value": "bad_method",
+      "expected_failure": "accepted_values test on stg_payments.payment_method"
+    }
+  ],
+  "llm_visibility": "Do not include this manifest or fault_spec in failure_context.json or LLM prompts."
+}

@@ -1,0 +1,18 @@
+{
+  "batch_id": "generated_comprehensive_001",
+  "seed": 20260701,
+  "fault_profile": "basic_data_quality",
+  "fault_types": [
+    "duplicate_customer_id",
+    "broken_order_customer_relationship",
+    "invalid_order_status",
+    "duplicate_payment_id",
+    "invalid_payment_method"
+  ],
+  "row_counts": {
+    "raw_customers.csv": 100,
+    "raw_orders.csv": 120,
+    "raw_payments.csv": 140
+  },
+  "database": "duckdb"
+}

@@ -1,0 +1,8 @@
+{
+  "dbt_commands": [
+    [
+      "seed",
+      "--full-refresh"
+    ]
+  ]
+}

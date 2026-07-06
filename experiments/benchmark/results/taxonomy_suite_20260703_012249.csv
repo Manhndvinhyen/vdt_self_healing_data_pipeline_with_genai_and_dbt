@@ -1,0 +1,2 @@
+﻿"fault_id","group","generation_mode","scenario_id","run_id","status","runner_exit_code","evaluator_exit_code","validation_success","benchmark_success","score","iterations","changed_files","reasons"
+"SQL_002","SQL/model syntax","code_scenario","","","skipped_not_materialized","","","","","","","","No hand-authored scenario/apply.ps1 exists for this taxonomy fault yet."

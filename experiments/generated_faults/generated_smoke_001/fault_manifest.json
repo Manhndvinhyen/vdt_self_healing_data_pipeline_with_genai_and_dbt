@@ -1,0 +1,66 @@
+{
+  "batch_id": "generated_smoke_001",
+  "seed": 12345,
+  "fault_profile": "basic_data_quality",
+  "fault_types": [
+    "null_customer_id",
+    "duplicate_order_id",
+    "invalid_order_status",
+    "broken_order_customer_relationship"
+  ],
+  "row_counts": {
+    "raw_customers.csv": 100,
+    "raw_orders.csv": 120,
+    "raw_payments.csv": 140
+  },
+  "database": "duckdb",
+  "incoming_batch_path": "D:\\UniResources\\Semester6\\Viettel\\jaffle_shop\\jaffle_shop_duckdb\\data\\incoming_batches\\generated_smoke_001",
+  "injected_faults": [
+    {
+      "fault_type": "null_customer_id",
+      "file": "raw_customers.csv",
+      "column": "id",
+      "rows": [
+        90
+      ],
+      "original_value": "89",
+      "injected_value": "",
+      "expected_failure": "not_null test on stg_customers.customer_id"
+    },
+    {
+      "fault_type": "duplicate_order_id",
+      "file": "raw_orders.csv",
+      "column": "id",
+      "rows": [
+        40,
+        19
+      ],
+      "original_value": "18",
+      "injected_value": "39",
+      "expected_failure": "unique test on stg_orders.order_id"
+    },
+    {
+      "fault_type": "invalid_order_status",
+      "file": "raw_orders.csv",
+      "column": "status",
+      "rows": [
+        19
+      ],
+      "original_value": "return_pending",
+      "injected_value": "cancelled_bad",
+      "expected_failure": "accepted_values test on stg_orders.status"
+    },
+    {
+      "fault_type": "broken_order_customer_relationship",
+      "file": "raw_orders.csv",
+      "column": "user_id",
+      "rows": [
+        76
+      ],
+      "original_value": "94",
+      "injected_value": "900908",
+      "expected_failure": "relationships test from stg_orders.customer_id to stg_customers.customer_id"
+    }
+  ],
+  "llm_visibility": "Do not include this manifest or fault_spec in failure_context.json or LLM prompts."
+}

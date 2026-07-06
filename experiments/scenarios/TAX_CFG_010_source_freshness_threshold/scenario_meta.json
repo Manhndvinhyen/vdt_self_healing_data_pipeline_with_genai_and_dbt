@@ -1,0 +1,12 @@
+{
+  "dbt_commands": [
+    [
+      "seed",
+      "--full-refresh"
+    ],
+    [
+      "source",
+      "freshness"
+    ]
+  ]
+}

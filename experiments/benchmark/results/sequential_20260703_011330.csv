@@ -1,0 +1,3 @@
+﻿"scenario_id","run_id","runner_exit_code","evaluator_exit_code","validation_success","benchmark_success","score","reasons"
+"C05_malformed_schema_yml","20260703_011330_C05_malformed_schema_yml_833fc1ad","0","0","True","True","1.0","Validation used selected dbt build, not full dbt build"
+"C06_test_missing_column","20260703_011359_C06_test_missing_column_3d6df40b","0","0","True","False","0.8333","Patch removed test-related lines | Validation used selected dbt build, not full dbt build"

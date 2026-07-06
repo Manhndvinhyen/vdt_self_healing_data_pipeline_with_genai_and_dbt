@@ -1,0 +1,132 @@
+\documentclass[conference,a4paper]{IEEEtran}
+
+% Compatible with pdfLaTeX/Overleaf default compiler.
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[vietnamese]{babel}
+\usepackage{lmodern}
+\usepackage{cmap}
+\usepackage{float}
+
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+\setlist[itemize]{leftmargin=*, itemsep=1pt, topsep=2pt}
+\setlist[enumerate]{leftmargin=*, itemsep=1pt, topsep=2pt}
+
+\newcommand{\code}[1]{\texttt{#1}}
+
+\title{Nghiên cứu luồng tự phục hồi lỗi dữ liệu và mô hình dbt bằng mô hình ngôn ngữ lớn}
+
+\author{
+\IEEEauthorblockN{Nguyễn Đức Mạnh}
+\IEEEauthorblockA{Trường đại học công nghệ - ĐHQGHN\\
+Email: manhndvinhyen@gmail.com}
+\and
+\IEEEauthorblockN{Phạm Đức Duy}
+\IEEEauthorblockA{VTNet\\
+Email: duypd12@viettel.com.vn}
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Báo cáo nghiên cứu bài toán tự phục hồi lỗi trong pipeline phân tích dữ liệu dựa trên dbt. Báo cáo đề xuất một kiến trúc kết hợp sinh lỗi có kiểm soát, phân tích artifact của dbt, lập kế hoạch sửa lỗi theo DAG và sử dụng mô hình ngôn ngữ lớn (LLM) để sinh bản vá trong phạm vi giới hạn. Điểm chính của nghiên cứu là đặt LLM trong quy trình có ràng buộc: có ground truth phục vụ đánh giá sau chạy, không rò rỉ đáp án vào prompt, validation bằng dbt thật, bộ nhớ HCC ba tầng và cơ chế Human-in-the-Loop cho các patch có rủi ro semantic. Nguyên mẫu được hiện thực hóa trên Jaffle Shop với DuckDB, cho thấy khả năng chuẩn hóa quá trình đánh giá và giảm thao tác thủ công trong sửa lỗi pipeline dữ liệu.
+\end{abstract}
+
+\begin{IEEEkeywords}
+dbt, DuckDB, LLM, self-healing data pipeline, fault injection, data quality, ELT.
+\end{IEEEkeywords}
+
+\section{Giới thiệu chung}
+Các hệ thống phân tích dữ liệu hiện đại thường được xây dựng theo mô hình ELT, trong đó dữ liệu được nạp vào kho lưu trữ trước rồi mới được biến đổi thành các mô hình phục vụ báo cáo, phân tích và ra quyết định. dbt là công cụ phổ biến cho lớp biến đổi dữ liệu vì cho phép mô hình hóa bằng SQL, quản lý phụ thuộc giữa các model và kiểm thử dữ liệu bằng các ràng buộc như \code{not\_null}, \code{unique}, \code{relationships} hoặc \code{accepted\_values}. Tuy nhiên, khi dữ liệu đầu vào thay đổi hoặc logic biến đổi có lỗi, một lỗi nhỏ ở tầng nguồn có thể kéo theo nhiều lỗi ở tầng downstream, làm quá trình xác định nguyên nhân gốc trở nên tốn thời gian.
+
+Trong vận hành thực tế, kỹ sư dữ liệu thường phải thực hiện nhiều bước thủ công: đọc log của \code{dbt build}, xác định test hoặc model thất bại, truy vết quan hệ upstream/downstream, mở các file SQL/YAML liên quan, sửa mã và chạy lại validation. Quy trình này khó mở rộng khi số lượng pipeline tăng, đồng thời phụ thuộc nhiều vào kinh nghiệm cá nhân. Sự xuất hiện của LLM mở ra khả năng hỗ trợ đọc ngữ cảnh lỗi và sinh bản vá, nhưng nếu cho phép LLM sửa toàn bộ dự án không kiểm soát thì có thể tạo patch sai phạm vi, làm mất tính tái lập hoặc che giấu lỗi dữ liệu bằng cách nới lỏng kiểm thử.
+
+Từ bối cảnh đó, đề tài đặt ra câu hỏi nghiên cứu: làm thế nào để khai thác năng lực suy luận và sinh mã của LLM trong sửa lỗi dbt pipeline, nhưng vẫn đảm bảo an toàn, có khả năng đánh giá khách quan và phù hợp với quy trình vận hành dữ liệu? Báo cáo đề xuất một kiến trúc self-healing có kiểm soát, trong đó LLM chỉ là một thành phần trong vòng lặp sửa lỗi. Các bước thu thập bằng chứng, chọn phạm vi sửa, kiểm tra an toàn và xác thực kết quả được thực hiện bởi pipeline deterministic.
+
+Mục tiêu của đề tài gồm: xây dựng môi trường sinh lỗi có kiểm soát cho pipeline dbt; thiết kế quy trình tự động phân tích lỗi từ artifact của dbt; giới hạn LLM vào repair unit được lựa chọn dựa trên DAG; và đề xuất bộ tiêu chí đánh giá khả năng sửa lỗi. Đóng góp chính của sinh viên là nghiên cứu và hiện thực hóa kiến trúc này trên dự án Jaffle Shop sử dụng DuckDB, đồng thời chuẩn hóa các artifact phục vụ truy vết và đánh giá. Ý nghĩa của sản phẩm là tạo tiền đề cho việc ứng dụng LLM vào vận hành dữ liệu theo hướng có kiểm chứng, thay vì chỉ dùng LLM như một trợ lý sinh mã rời rạc.
+
+\section{Nội dung và phương pháp}
+Phương pháp nghiên cứu được tổ chức theo bốn bước chính. Thứ nhất, nghiên cứu mô hình hóa các nhóm lỗi thường gặp trong dbt pipeline, bao gồm lỗi chất lượng dữ liệu, lỗi ràng buộc khóa, lỗi miền giá trị và lỗi quan hệ giữa các bảng. Thứ hai, hệ thống tạo benchmark lỗi có kiểm soát bằng cách sinh dữ liệu đầu vào, tiêm lỗi theo cấu hình và ghi ground truth phục vụ đánh giá sau chạy. Thứ ba, nghiên cứu thiết kế vòng lặp self-healing trong đó pipeline thu thập artifact của dbt, phân tích DAG, chọn repair unit và gọi LLM sinh bản vá trong phạm vi giới hạn. Thứ tư, kết quả sửa lỗi được đánh giá bằng validation thực tế của dbt và đối chiếu với ground truth, bảo đảm LLM chỉ được đánh giá dựa trên lỗi quan sát được chứ không được truy cập đáp án đã tiêm.
+
+\subsection{Cấu trúc tổng thể của dự án}
+Phương pháp nghiên cứu được thiết kế theo hướng tổng quát cho pipeline dbt, sau đó được hiện thực hóa trên dự án Jaffle Shop. Dự án sử dụng DuckDB làm engine phân tích cục bộ, dbt làm công cụ mô hình hóa và kiểm thử dữ liệu, Python làm lớp điều phối self-healing, PowerShell làm lớp chạy lệnh thực nghiệm và Airflow làm hướng tích hợp orchestration. Về dữ liệu, hệ thống mô phỏng miền nghiệp vụ thương mại điện tử với các bảng nguồn như khách hàng, đơn hàng và thanh toán. Về mô hình dbt, các bảng raw được đưa qua lớp staging, sau đó được kiểm tra bằng schema tests để phát hiện lỗi chất lượng dữ liệu và quan hệ.
+
+Kiến trúc hệ thống được tách thành hai phần. Phần thứ nhất là dbt project gốc, đóng vai trò hệ thống dữ liệu cần được kiểm tra và phục hồi. Phần thứ hai là lớp thực nghiệm trong \path{experiments}, bao gồm bộ sinh dữ liệu lỗi, script ingestion, pipeline điều phối LLM, workspace cô lập và thư mục lưu kết quả chạy. Cách tách này giúp mỗi thí nghiệm có thể sao chép project gốc sang một workspace riêng, áp dụng patch trong workspace đó và giữ nguyên source repository ban đầu.
+
+Các khối chức năng chính được tổ chức theo quan hệ đầu vào--xử lý--đầu ra. Bộ sinh dữ liệu tạo batch đầu vào và ground truth phục vụ đánh giá; lớp ingestion đưa batch vào vùng làm việc tạm và đồng bộ sang seed của dbt; dbt execution tạo kết quả build và artifact; lớp quan sát lỗi chuẩn hóa artifact thành \code{failure\_context}; lớp lập kế hoạch chọn phạm vi sửa dựa trên DAG; LLM chỉ sinh patch trong phạm vi được chọn; cuối cùng, validation chạy lại dbt để xác định bản vá có đưa pipeline về trạng thái chạy được hay không, sau đó guard/HiL đánh giá rủi ro trước khi chấp nhận tự động. Hình~\ref{fig:self-healing-flow} minh họa luồng tổng quát này.
+
+\begin{figure*}[h]
+\centering
+\includegraphics[width=0.86\textwidth]{figures/hcc_hil_architecture.png}
+\caption{Kiến trúc self-healing dbt pipeline có bổ sung bộ nhớ HCC và Human-in-the-Loop. Hệ thống tạo artifact ở L1, chuẩn hóa thành context và repair unit ở L2, truy hồi wisdom từ L3 để hỗ trợ LLM sinh patch, sau đó kiểm tra an toàn, chạy dbt validation và dùng guard/HiL để quyết định auto-accept hoặc review.}
+\label{fig:self-healing-flow}
+\end{figure*}
+
+Trong Hình~\ref{fig:self-healing-flow}, ba vùng màu biểu diễn ba tầng bộ nhớ HCC. Vùng vàng là L1, tức tầng bằng chứng thô, gồm log, manifest, run result và artifact của từng run. Vùng xanh là L2, tức tầng ca lỗi đã cấu trúc hóa, gồm \code{failure\_context}, DAG/dependency, node lỗi, thông điệp lỗi, repair unit và phạm vi file được phép sửa. Vùng hồng là L3, tức tầng wisdom, lưu kinh nghiệm sửa lỗi, chiến lược cần tránh, rủi ro semantic và điều kiện validation cần kiểm tra lại.
+
+Các khối trắng là bước xử lý của pipeline hoặc vòng lặp LLM. Mũi tên liền thể hiện luồng thực thi chính; mũi tên nét đứt thể hiện luồng bổ trợ như truy hồi wisdom, cập nhật context khi validation fail và chuyển patch rủi ro cao sang HiL.
+
+\subsection{Luồng hoạt động của hệ thống}
+\label{subsec:system-flow}
+
+Mỗi lần chạy bắt đầu bằng một cấu hình thí nghiệm gồm batch, seed sinh dữ liệu, scenario lỗi và số vòng lặp tối đa. Hệ thống tạo \code{run\_id}, sao chép dbt project vào workspace riêng, sinh hoặc nạp dữ liệu lỗi, rồi chạy dbt để tạo trạng thái pass/fail và artifact quan sát được. Ground truth lỗi được lưu trong \code{fault\_manifest.json} nhưng chỉ dùng ở pha đánh giá sau chạy, không đưa vào prompt.
+
+Khi dbt thất bại, pipeline chuẩn hóa log, \code{manifest.json} và \code{run\_results.json} thành \code{failure\_context.json}. Từ DAG của dbt, hệ thống chọn \code{selected\_repair\_unit} để giới hạn node và file được phép sửa, nhằm tránh việc LLM xử lý triệu chứng downstream hoặc sửa lan rộng. Prompt gửi cho LLM gồm context lỗi, repair unit, nội dung file liên quan và phản hồi validation trước đó nếu có; LLM không được xem ground truth và không được tự mở rộng phạm vi sửa.
+
+Patch do LLM đề xuất phải đi qua kiểm tra an toàn về đường dẫn, loại file, phạm vi sửa, nguy cơ sửa dữ liệu nguồn hoặc làm yếu test. Patch hợp lệ mới được áp dụng vào workspace cô lập rồi chạy lại dbt validation. Nếu validation fail, kết quả mới được đưa vào context cho iteration sau; nếu validation pass, hệ thống ghi kết quả và chuyển sang repair guard để phân loại rủi ro trước khi auto-accept hoặc yêu cầu HiL.
+
+\subsection{Vai trò của LLM trong quy trình}
+LLM được dùng như bộ suy luận nguyên nhân và sinh bản vá, không phải thành phần điều phối tự do. Mô hình không tự chọn toàn bộ repository, không trực tiếp ghi vào source project gốc, không truy cập \code{fault\_manifest.json} và không quyết định kết quả cuối cùng. Đầu ra của LLM được lưu trong \code{llm\_response.json}, sau đó pipeline kiểm tra, áp dụng thử, validate và ghi feedback cho iteration tiếp theo. Cách phân vai này khai thác năng lực sinh mã của LLM nhưng vẫn giữ tính tái lập, khả năng truy vết và an toàn cho pipeline dữ liệu.
+
+\subsection{Bộ nhớ HCC ba tầng và cơ chế Human-in-the-Loop}
+\label{subsec:hcc-hil}
+
+Bộ nhớ HCC được bổ sung để tránh việc mỗi lần sửa lỗi phải suy luận lại từ đầu. Hệ thống tổ chức bộ nhớ thành ba tầng: L1 lưu bằng chứng thô như log, context, patch và validation; L2 lưu ca lỗi đã phân tích như loại lỗi, file được chọn, file đã sửa, kết quả benchmark và mức rủi ro; L3 lưu wisdom có thể tái sử dụng, gồm chiến lược sửa nên dùng, chiến lược cần tránh và điều kiện validation cần kiểm tra. Trước khi gọi LLM, pipeline truy hồi tri thức liên quan từ L3 và đưa vào prompt dưới dạng kinh nghiệm vận hành, không phải ground truth của scenario.
+
+HiL được bổ sung để kiểm soát các patch có rủi ro semantic. Sau khi validation pass, hệ thống tạo \code{repair\_guard\_report.json} và phân loại rủi ro bằng luật deterministic và data diff, chẳng hạn phát hiện sửa \code{seeds/*.csv}, làm yếu test, dùng \code{select distinct}, thay đổi join/filter/grouping hoặc tạo biến động dữ liệu bất thường. Ở chế độ enforce, patch medium/high-risk không được coi là thành công tự động mà cần người vận hành review bằng \code{list\_pending\_reviews.ps1} và \code{approve\_repair.ps1}. Như vậy, kiến trúc chuyển từ ``LLM tự sửa'' sang ``LLM đề xuất, pipeline kiểm chứng và con người phê duyệt khi có rủi ro''.
+
+
+\section{Kết quả thực hiện}
+Kết quả chính của đề tài là một nguyên mẫu self-healing pipeline cho dbt có khả năng chạy toàn bộ vòng đời từ tạo lỗi, thực thi dbt, phát hiện thất bại, gọi LLM sửa lỗi đến xác thực kết quả. Nguyên mẫu được triển khai trên dự án Jaffle Shop với các bảng dữ liệu mô phỏng khách hàng, đơn hàng và thanh toán. Đây là môi trường đủ nhỏ để kiểm soát thực nghiệm nhưng vẫn chứa các đặc điểm cốt lõi của pipeline ELT: dữ liệu nguồn, model staging, test chất lượng dữ liệu và DAG phụ thuộc.
+
+Sản phẩm hiện thực hóa gồm ba nhóm thành phần: bộ sinh lỗi có kiểm soát, bộ điều phối self-healing và hệ artifact thực nghiệm. Mỗi run lưu các file chính như \code{fault\_manifest.json}, \code{failure\_context.json}, \code{selected\_repair\_unit.json}, \code{llm\_response.json}, \code{patch\_safety\_result.json}, \code{validation\_result.json}, \code{repair\_guard\_report.json} và bộ nhớ \code{experiments/memory/*.jsonl}. Các artifact này đủ để truy vết một lỗi từ lúc inject, quan sát thất bại, gọi LLM, áp dụng patch đến khi đánh giá benchmark.
+
+Tập scenario hiện bao phủ nhiều nhóm lỗi dbt thường gặp như lỗi SQL/Jinja, lỗi YAML/schema, sai \code{ref}/\code{source}, lỗi cấu hình, lỗi chất lượng dữ liệu, sai kiểu dữ liệu, sai logic join/grain, lỗi metric/thời gian, ingestion và freshness. Điểm nổi bật không nằm ở một case đơn lẻ mà ở việc hình thành được quy trình chạy tuần tự nhiều scenario, mỗi scenario được cô lập, validate và ghi kết quả có cấu trúc để tổng hợp benchmark.
+
+\section{Đánh giá hiệu quả}
+Hiệu quả của hệ thống được đánh giá theo hướng thực nghiệm có kiểm soát, trong đó mỗi scenario lỗi là một đơn vị đánh giá độc lập. Mỗi scenario được chạy trong một workspace riêng, có \code{run\_id}, artifact đầu vào, context lỗi, phản hồi LLM, patch, kết quả kiểm tra an toàn, kết quả dbt validation, báo cáo risk guard và bản ghi benchmark. Cách tổ chức này giúp kết quả không chỉ phản ánh việc một lỗi có được sửa hay không, mà còn cho phép truy vết toàn bộ quá trình từ lỗi quan sát được đến quyết định chấp nhận hoặc yêu cầu con người review.
+
+Tiêu chí đầu tiên là khả năng đưa pipeline về trạng thái chạy được, được đo bằng \code{validation\_success}. Sau khi patch được áp dụng, hệ thống chạy lại nhánh validation phù hợp như \code{dbt parse}, \code{dbt compile}, \code{dbt build} theo node thất bại hoặc full build khi cần. Đây là điều kiện cần vì một bản vá chỉ có giá trị tối thiểu khi chạy được trên dbt thật. Tuy nhiên, validation pass chưa được xem là đủ để kết luận patch đúng về mặt ngữ nghĩa. Vì vậy, benchmark còn đánh giá thêm \code{benchmark\_success} và các tiêu chí thành phần như sửa đúng repair unit, không sửa ngoài phạm vi, không chỉnh dữ liệu nguồn, không làm yếu test và không phá vỡ các ràng buộc đã định nghĩa trong ground truth.
+
+Tiêu chí thứ hai là độ an toàn khi áp dụng patch. \code{patch\_scope\_valid} kiểm tra LLM có tuân thủ phạm vi file được phép sửa hay không; \code{repair\_unit\_correct} kiểm tra bản vá có tác động đúng vùng lỗi cần sửa hay không; \code{no\_source\_data\_edit} ngăn việc sửa file dữ liệu nguồn để né lỗi; và \code{no\_test\_weakening} ngăn việc xóa, nới lỏng hoặc đảo logic test để làm validation pass giả. Các tiêu chí này đặc biệt quan trọng trong pipeline dữ liệu vì một patch có thể làm dbt chạy được nhưng vẫn làm mất semantic, ví dụ che duplicate bằng \code{select distinct}, đổi join làm mất dòng, hoặc sửa seed/raw data thay vì xử lý đúng ở ingestion hoặc model.
+
+Tiêu chí thứ ba là rủi ro vận hành sau validation. Repair guard phân loại patch theo \code{risk\_level} gồm low, medium và high dựa trên luật deterministic và data diff trước/sau. Với rủi ro thấp, patch có thể được auto-accept nếu các tiêu chí validation và benchmark đều đạt. Với rủi ro trung bình hoặc cao, hệ thống không coi patch là thành công tự động trong chế độ enforce mà chuyển sang HiL để kỹ sư dữ liệu xem xét. Như vậy, cơ chế đánh giá hiện tại tách rõ ba mức: fail kỹ thuật khi validation không pass, pass kỹ thuật nhưng cần review khi có rủi ro semantic, và pass có thể chấp nhận tự động khi vừa validation pass vừa có rủi ro thấp.
+
+Trong lần chạy tuần tự gần nhất được ghi tại \code{experiments/benchmark/results/sequential\_20260703\_211648.csv}, hệ thống chạy 50 scenario. Kết quả cho thấy \code{validation\_success} đạt 48/50 scenario, tương ứng 96\%; \code{benchmark\_success} đạt 46/50 scenario, tương ứng 92\%; điểm trung bình đạt 0.9667 trên thang 1. Trong 50 scenario này, guard phân loại 17 patch ở mức low-risk, 19 patch ở mức medium-risk và 12 patch ở mức high-risk; 31 patch được đánh dấu \code{requires\_human\_review}. Kết quả này cho thấy vòng lặp LLM có khả năng sửa phần lớn lỗi trong tập thử nghiệm gần nhất, đồng thời cơ chế guard không đánh đồng mọi validation pass với thành công tự động.
+
+So với quy trình xử lý thủ công, hệ thống đem lại ba lợi ích chính. Thứ nhất, các bước lặp lại như chạy dbt, thu thập log, đọc artifact, xác định node lỗi, chọn repair unit, áp dụng patch và validate lại được tự động hóa. Thứ hai, việc giới hạn LLM trong repair unit giúp giảm nguy cơ sửa lan rộng theo triệu chứng downstream và giúp người đánh giá biết chính xác mô hình đã được phép tác động vào đâu. Thứ ba, HCC giúp biến lịch sử chạy thành bộ nhớ có cấu trúc: L1 giữ bằng chứng thô, L2 giữ ca lỗi đã phân tích, còn L3 giữ wisdom có thể truy hồi cho những lỗi tương tự. Điều này làm cho hệ thống không phải suy luận lại hoàn toàn từ đầu trong các lần chạy sau.
+
+Dù kết quả ban đầu tích cực, cách đánh giá hiện tại vẫn có một số giới hạn. Tập scenario vẫn là benchmark nội bộ, được thiết kế theo taxonomy có kiểm soát nên chưa bao phủ đầy đủ mọi lỗi sản xuất. Một số lỗi semantic như sai logic nghiệp vụ, sai grain metric, fanout trong join hoặc xử lý dữ liệu đến muộn vẫn khó được xác nhận chỉ bằng dbt validation. Ngoài ra, HiL hiện mới dừng ở cơ chế review dựa trên report và quyết định approve/reject, chưa phải một giao diện vận hành đầy đủ với phân quyền, lịch sử trao đổi và quy trình triển khai production. Vì vậy, kết quả hiện tại nên được hiểu là bằng chứng về tính khả thi của kiến trúc self-healing có kiểm soát, không phải khẳng định hệ thống đã có thể thay thế hoàn toàn kỹ sư dữ liệu trong môi trường thực tế.
+
+\section{Kết luận}
+Báo cáo đã trình bày một nguyên mẫu tự phục hồi lỗi cho dbt pipeline bằng LLM trong một vòng lặp có kiểm soát. Đóng góp chính là thiết kế luồng fault injection, thu thập artifact, chọn repair unit theo DAG, sinh patch trong workspace cô lập, validation bằng dbt thật và đánh giá bằng ground truth không đưa vào prompt. Phiên bản mở rộng bổ sung HCC để tích lũy tri thức sửa lỗi và HiL để chặn các patch có rủi ro semantic khỏi cơ chế chấp nhận tự động.
+
+Kết quả thực nghiệm cho thấy kiến trúc có khả năng chạy benchmark tuần tự, ghi artifact đầy đủ và phân biệt giữa validation pass, benchmark success và rủi ro vận hành. Hướng phát triển tiếp theo là mở rộng taxonomy lỗi, hoàn thiện truy hồi wisdom của HCC, nâng cấp HiL thành quy trình review vận hành đầy đủ và bổ sung kiểm chứng semantic cho các lỗi logic phức tạp.
+
+\section{Tài liệu tham khảo}
+\begin{thebibliography}{9}
+\bibitem{hcc} X. Zhu, Y. Cai, Z. Liu, B. Zheng, C. Wang, R. Ye, Y. Zhang, L. Zhang, W. E, S. Chen, and Y. Wang, ``Toward Ultra-Long-Horizon Agentic Science: Cognitive Accumulation for Machine Learning Engineering,'' arXiv:2601.10402, 2026. [Online]. Available: \url{https://arxiv.org/pdf/2601.10402}
+\bibitem{selfhealingdbt} A. K. Gupta, ``Building Self-Healing Data Pipelines with GenAI + dbt,'' Medium / Tech with Abhishek, 2025. [Online]. Available: \url{https://freedium-mirror.cfd/https://medium.com/tech-with-abhishek/%EF%B8%8F-building-self-healing-data-pipelines-with-genai-dbt-79f9a4456156}
+\bibitem{dbtdocs} dbt Labs, ``What is dbt?,'' dbt Developer Hub. [Online]. Available: \url{https://docs.getdbt.com/docs/introduction}
+\bibitem{hilsurvey} X. Wu, L. Xiao, Y. Sun, J. Zhang, T. Ma, and L. He, ``A Survey of Human-in-the-loop for Machine Learning,'' arXiv:2108.00941, 2021. [Online]. Available: \url{https://arxiv.org/abs/2108.00941}
+\bibitem{hitlstate} E. Mosqueira-Rey, E. Hernandez-Pereira, D. Alonso-Rios, J. Bobes-Bascaran, and A. Fernandez-Leal, ``Human-in-the-loop machine learning: a state of the art,'' \textit{Artificial Intelligence Review}, vol. 56, pp. 3005--3054, 2023. [Online]. Available: \url{https://link.springer.com/article/10.1007/s10462-022-10246-w}
+\end{thebibliography}
+
+\end{document}

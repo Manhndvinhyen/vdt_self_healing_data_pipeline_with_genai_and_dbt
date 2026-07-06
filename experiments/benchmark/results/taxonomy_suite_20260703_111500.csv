@@ -1,0 +1,2 @@
+﻿"fault_id","group","generation_mode","scenario_id","run_id","status","runner_exit_code","evaluator_exit_code","validation_success","benchmark_success","score","iterations","changed_files","reasons"
+"SNAP_001","ground-truth-only","hand_authored_scenario","C23_bad_snapshot","20260703_111500_C23_bad_snapshot_f4aee36c","validation_only_success","0","0","True","False","0.8333","1","snapshots/bad_orders_snapshot.sql","Patch removed test-related lines | No full dbt build evidence"

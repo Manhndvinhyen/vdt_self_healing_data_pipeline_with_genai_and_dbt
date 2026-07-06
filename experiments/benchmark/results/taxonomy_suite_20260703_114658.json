@@ -1,0 +1,17 @@
+﻿{
+    "suite_path":  "D:\\UniResources\\Semester6\\Viettel\\jaffle_shop\\jaffle_shop_duckdb\\experiments\\benchmark\\taxonomy_benchmark_suite.json",
+    "summary_csv":  "D:\\UniResources\\Semester6\\Viettel\\jaffle_shop\\jaffle_shop_duckdb\\experiments\\benchmark\\results\\taxonomy_suite_20260703_114658.csv",
+    "taxonomy_faults":  157,
+    "suite_cases":  159,
+    "materialized_faults":  159,
+    "not_materialized_faults":  0,
+    "direct_materialized_cases":  25,
+    "representative_materialized_cases":  134,
+    "runnable_scenario_variants":  160,
+    "rows":  4,
+    "runnable_rows":  4,
+    "skipped_rows":  0,
+    "validation_success":  4,
+    "benchmark_success":  4,
+    "average_score":  1
+}

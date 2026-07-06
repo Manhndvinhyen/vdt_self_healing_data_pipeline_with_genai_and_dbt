@@ -1,0 +1,10 @@
+{
+  "dbt_commands": [
+    [
+      "build"
+    ],
+    [
+      "build"
+    ]
+  ]
+}

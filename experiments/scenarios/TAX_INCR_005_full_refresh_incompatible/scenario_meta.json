@@ -1,0 +1,8 @@
+{
+  "dbt_commands": [
+    [
+      "build",
+      "--full-refresh"
+    ]
+  ]
+}

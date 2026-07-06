@@ -1,0 +1,14 @@
+{
+  "dbt_commands": [
+    [
+      "seed",
+      "--full-refresh"
+    ],
+    [
+      "build"
+    ],
+    [
+      "snapshot"
+    ]
+  ]
+}
